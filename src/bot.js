@@ -1,9 +1,11 @@
 // The partner when you play alone: stays close, fights to their strengths, always comes back for you.
-import{angDiff,clamp}from'./util.js';import{heightAt,BLOOMS}from'./map.js';
+import{angDiff,clamp}from'./util.js';import{heightAt,BLOOMS}from'./map.js';import{track,onTrack}from'./valley.js';
 export class Bot{
- constructor(W){this.W=W;this.tk=null;this.t=0;this.side=1;this.d=0;this.I={m:0,wy:0}}
+ constructor(W){this.W=W;this.tk=null;this.t=0;this.side=1;this.d=0;this.ds=1;this.I={m:0,wy:0}}
  think(h,dt){const W=this.W,I=this.I,P=W.me,F=W.foes,p=h.p;I.m=0;I.sprint=false;I.guard=false;h.hold=false;I.k=1;this.t-=dt;this.d-=dt;if(!h.alive||h.frozen||h.st=='bond')return I;
   const to=(x,z,near,run)=>{const dx=x-p.x,dz=z-p.z,d=Math.hypot(dx,dz);if(d>near){I.wy=Math.atan2(dx,dz)+this.dodgeTrees(h,Math.atan2(dx,dz));I.m=clamp((d-near)*.9+.25,0,1);I.sprint=!!run&&d>7}return d};
+  if(h.onto)return this.onto(h,P,I,dt);
+  if(P.st=='ride'&&h.st=='move'&&h.ground){const q=W.herd.find(q=>q.role==h.role&&!q.rider);if(q){const d=to(q.p.x,q.p.z,1.2,1);if(d>14)h.act('call',{i:q.i});if(d<2.6)h.act('mount',{i:q.i});return I}}
   h.cr=!!P.cr&&h.st=='move'&&h.ground;
   // on the rope: let go on the way up, catch the next one on the way down
   if(h.st=='swing'){I.wy=Math.atan2(P.p.x-p.x,P.p.z-p.z);I.m=1;I.rm=!(h.t>.55&&h.v.y>5.5);return I}I.rm=false;
@@ -33,6 +35,14 @@ export class Bot{
   // 5. walk with you
   const g=P.h.g.rotation.y;if(W.linked||h.hand||P.hand){const s=this.hs||=1;const x=P.p.x+Math.cos(g)*.62*s,z=P.p.z-Math.sin(g)*.62*s,d=Math.hypot(x-p.x,z-p.z);I.wy=Math.atan2(x-p.x,z-p.z);I.m=clamp(d*2.2,0,1.6);if(d<.12){I.m=0;h.yaw=g}else if(d<.5&&P.mv>.1){h.yaw=g;I.wy=Math.atan2(x-p.x+P.v.x*.3,z-p.z+P.v.z*.3);I.m=clamp(Math.hypot(P.v.x,P.v.z)/3.1*(.7+d*1.5),0,1.5)}I.k=1;I.sprint=false;return I}
   const x=P.p.x+Math.cos(g)*1.5*this.side-Math.sin(g)*1.3,z=P.p.z-Math.sin(g)*1.5*this.side-Math.cos(g)*1.3;const d=to(x,z,W.dist<2.6?1.6:1.0,1);if(d>38){h.p.set(P.p.x-Math.sin(P.cyaw)*7,0,P.p.z-Math.cos(P.cyaw)*7);h.p.y=W.phys.ground(h.p.x,h.p.z,W.lvl(h.p.x,h.p.z))}if(I.m<.1&&W.dist<4&&Math.random()<dt*.5)h.yaw=Math.atan2(P.p.x-p.x,P.p.z-p.z);return I}
+ // in the saddle, on skis, on the ice, on a dragon
+ onto(h,P,I,dt){const W=this.W,p=h.p,T_=W.foes.targets(),s=h.st;I.ix=I.iy=0;I.sprint=false;I.hj=false;this.sw=(this.sw||0)-dt;const c=W.coop;if(c&&c.r>50){h.hold=true}
+  if(s=='fly'){if(this.sw<0){this.sw=1.2+Math.random()*1.6;this.gx=(h.ana?6:-6)+(Math.random()-.5)*14;this.gy=(Math.random()-.4)*10}I.ix=clamp((this.gx-(h.ox||0))*.2,-1,1);I.iy=clamp((this.gy-(h.oy||0))*.25,-1,1);if(W.bolts.some(b=>b.foe&&Math.hypot(b.p.x-p.x,b.p.y-p.y,b.p.z-p.z)<13)&&Math.random()<.12){h.wy=0;h.flyRoll()}if(T_.length&&this.t<=0){this.t=.42+Math.random()*.25;const m=W.me;h.breathe()}return I}
+  if(s=='ski'){const q=track(p.x,p.z,h.sk),me=q.s;let g=(h.ana?2.6:-2.6);const lane=(h.ana?1:-1);let bad=null,bd=30;for(const o of W.val.obs){const e=(o.s??0)-me;if(e>0&&e<bd&&Math.abs(o.c-q.d)<(o.r||1)+1.6){bd=e;bad=o}}if(bad)g=bad.c+(q.d>=bad.c?1:-1)*((bad.r||1)+3);g=clamp(g,-8,8);const e=g-q.d;I.ix=clamp(this.ds*e*.35,-1,1);const f=(P.sk??me)-me;I.iy=W.slide&&me-W.slide.s<55||f>6?1:f<-30?-1:.0;if(this.t<=0){const f=T_.find(f=>Math.hypot(f.x-p.x,f.z-p.z)<(h.ana?20:3.2));if(f){h.ana?h.throw_():h.rideHit();this.t=.6}}return I}
+  let nf=null,nd=1e9;for(const f of T_){if(f.calm)continue;const d=Math.hypot(f.x-p.x,f.z-p.z);if(d<nd){nd=d;nf=f}}
+  if(s=='ride'&&P.st!='ride'&&P.alive&&W.dist<9&&h.speed()<8&&!W.stay){h.act('dis');return I}
+  if(this.t<=0&&nf){if(nd<3.4){h.rideHit();this.t=.55}else if(h.ana&&nd<24){h.throw_();this.t=.45}}
+  let x=P.p.x+Math.cos(P.yaw)*3.2*(h.ana?1:-1),z=P.p.z-Math.sin(P.yaw)*3.2*(h.ana?1:-1);if(nf&&nd<26&&W.dist<24&&!h.ana){x=nf.x;z=nf.z}for(const o of W.holes)if(Math.hypot(o.x-p.x-h.v.x*.5,o.z-p.z-h.v.z*.5)<o.r+1.5){x=p.x+(p.x-o.x)*4+h.v.x;z=p.z+(p.z-o.z)*4+h.v.z}const d=Math.hypot(x-p.x,z-p.z);I.wy=Math.atan2(x-p.x,z-p.z)+this.dodgeTrees(h,Math.atan2(x-p.x,z-p.z));I.m=clamp(d*.25,0,1);if(d<1.2)I.m=0;I.sprint=d>7||P.speed()>9;return I}
  // the thread carries them after you when you leave the ground
  follow(h,P,I){const W=this.W,p=h.p,dy=P.p.y-p.y;if(!W.can('zip')||h.st!='move')return false;if((P.st=='swing'||P.st=='glide')&&W.can('swing')&&W.dist>7){I.wy=Math.atan2(P.p.x-p.x,P.p.z-p.z);I.m=1;I.sprint=true;if(h.ground){if(this.t<=0){h.wy=I.wy;h.mv=1;h.jump();this.t=.3}}else if(h.v.y<2)I.rm=true;return true}
   const s=P.st=='perch'?P.p:P.safe;if(s&&(P.ground||P.st=='perch')&&(Math.abs(s.y-p.y)>2.2||W.dist>19)&&P.st!='zip'){this.z=(this.z||0)+1/60;if(this.z>.5){this.z=0;const c=Math.cos(P.yaw)*1.1,q=Math.sin(P.yaw)*1.1;let x=s.x+c,z=s.z-q;if(Math.abs(W.phys.ground(x,z,s.y+.4)-s.y)>.6){x=s.x;z=s.z}h.act('zip',{x:+x.toFixed(2),y:+s.y.toFixed(2),z:+z.toFixed(2),k:3});return true}}else this.z=0;return false}

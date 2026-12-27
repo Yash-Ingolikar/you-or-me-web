@@ -2,7 +2,7 @@
 // counters, quiet takedowns. Mixed into Hero. The machine that owns a hero runs these; the other one follows and draws them.
 import*as T from'three';import{G,toon,fx}from'./gl.js';import{heightAt}from'./map.js';import{clamp,lerp,damp,dampAng,angDiff,ss}from'./util.js';
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),PI=Math.PI;
-export const FLOW=['','swing','zip','perch','glide','dive','slide','wall'];// free movement, sent as a number
+export const FLOW=['','swing','zip','perch','glide','dive','slide','wall','ride','ski','skate','fly'];// free movement, sent as a number
 const GRAV=25,REACH=62;
 export const Moves={
  // ---- what the thread can hold on to
@@ -41,7 +41,7 @@ export const Moves={
  counter(){const W=this.W;if(!this.armed||!W.can('counter')||this.frozen||!['move','atk','slide'].includes(this.st)||W.state!='play')return false;const f=this.threat();if(!f||f.kind=='seller')return false;W.hit(f,{n:0,x:this.p.x,z:this.p.z,hold:1.1,r:this.role});this.act('ctr',{f:f.id,y:+Math.atan2(f.x-this.p.x,f.z-this.p.z).toFixed(2),v:Math.random()*3|0});return true},
  on_ctr({f,y,v}){this.st='ctr';this.t=0;this.did=false;this.fid=f;this.vr=v%3;this.yaw=y;this.inv=.95;this.guard=false;this.cr=false;this.from=this.p.clone();this.drawn=4;this.W.au.fx('parry',this.ctl=='me'?.9:.4);if(this.ctl=='me')this.slow=.32},
  // E behind someone who has not seen you, from above, or on someone who is reeling
- prey(){const W=this.W,p=this.p;if(!this.armed||!W.can('finish')||!['move','perch','glide','slide'].includes(this.st))return null;let b=null,bs=1e9;for(const f of W.foes.l){if(f.dead||f.K.boss||f.kind=='balloon'||f.held>0&&f.st!='daze'||f.st=='rise')continue;const dx=f.x-p.x,dz=f.z-p.z,d=Math.hypot(dx,dz),dy=p.y-f.y;let k='';if(f.st=='daze'&&d<3.2&&Math.abs(dy)<1.6)k='fin';else if(f.quiet&&!f.K.air){if(d<2.7&&Math.abs(dy)<1.3&&Math.abs(angDiff(f.yaw,Math.atan2(-dx,-dz)))>1.15)k='take';else if(dy>2.2&&dy<13&&d<8&&W.phys.clear({x:p.x,y:p.y+1,z:p.z},{x:f.x,y:f.y+1.4,z:f.z}))k='drop'}if(!k)continue;const s=d+(k=='fin'?0:1);if(s<bs){bs=s;b={f,k}}}return b},
+ prey(){const W=this.W,p=this.p;if(!this.armed||this.onto||!W.can('finish')||!['move','perch','glide','slide'].includes(this.st))return null;let b=null,bs=1e9;for(const f of W.foes.l){if(f.dead||f.K.boss||f.kind=='balloon'||f.held>0&&f.st!='daze'||f.st=='rise')continue;const dx=f.x-p.x,dz=f.z-p.z,d=Math.hypot(dx,dz),dy=p.y-f.y;let k='';if(f.st=='daze'&&d<3.2&&Math.abs(dy)<1.6)k='fin';else if(f.quiet&&!f.K.air){if(d<2.7&&Math.abs(dy)<1.3&&Math.abs(angDiff(f.yaw,Math.atan2(-dx,-dz)))>1.15)k='take';else if(dy>2.2&&dy<13&&d<8&&W.phys.clear({x:p.x,y:p.y+1,z:p.z},{x:f.x,y:f.y+1.4,z:f.z}))k='drop'}if(!k)continue;const s=d+(k=='fin'?0:1);if(s<bs){bs=s;b={f,k}}}return b},
  // right button on a guard who has not noticed: ask your partner to take that one
  tag(){const W=this.W,f=this.near(26,this.cyaw,.35);if(!f||!f.quiet||f.K.air)return false;this.act('tag',{f:f.id});return true},
  on_tag({f}){const W=this.W,q=W.foes.get(f);if(!q)return;q.mk=40;W.au.fx('mark',this.ctl=='me'?1:.5);const o=this==W.me?W.mate:W.me;if(o.ctl=='bot'){W.bot.tk=q;W.bot.tkT=0}},
@@ -51,7 +51,7 @@ export const Moves={
  takedown(q=this.prey()){if(!q)return false;const f=q.f;this.W.hit(f,{n:0,x:this.p.x,z:this.p.z,hold:1.4,r:this.role});this.act('fin',{f:f.id,y:+Math.atan2(f.x-this.p.x,f.z-this.p.z).toFixed(2),k:q.k=='fin'?0:q.k=='take'?1:2,v:Math.random()*2|0});this.W.onTake?.(this,f,q.k);return true},
  on_fin({f,y,k,v}){this.st='fin';this.t=0;this.did=false;this.fid=f;this.fk=k;this.vr=v;this.yaw=y;this.inv=1.2;this.cr=false;this.guard=false;this.from=this.p.clone();this.drawn=4;this.W.au.fx(k==2?'sail':'jump',.5)},
  // ---- one frame of whatever this.st says. Returns true when it moved the hero itself.
- flow(dt,I){const p=this.p,v=this.v,W=this.W,ph=W.phys;this.sw0=(this.sw0||0)-dt;this.wl0=(this.wl0||0)-dt;
+ flow(dt,I){if(this.onto)return this.fOnto(dt,I);const p=this.p,v=this.v,W=this.W,ph=W.phys;this.sw0=(this.sw0||0)-dt;this.wl0=(this.wl0||0)-dt;
   if(this.st=='zip')return this.fZip(dt);if(this.st=='swing')return this.fSwing(dt,I);
   if(this.st=='perch'){v.set(0,0,0);this.ground=true;this.jumps=0;this.dash_=0;if(I.m>.1)this.yaw=dampAng(this.yaw,I.wy,12,dt);if(I.m>.6&&this.t>.35){this.st='move';v.x=Math.sin(I.wy)*5;v.z=Math.cos(I.wy)*5;v.y=2;this.ground=false}return true}
   if(this.st=='ctr'||this.st=='fin'){const f=W.foes.get(this.fid),fin=this.st=='fin',up=fin&&this.fk==2,t1=fin?(up?.34:.20):.15,hit=fin?(up?.36:.46):.30,end=fin?.80:.56;if(f&&this.t<t1+.05){const s=Math.sin(this.yaw),c=Math.cos(this.yaw),g=fin&&this.fk==1?.62:1.15,k=ss(0,t1,this.t),x=f.x-s*g,z=f.z-c*g;p.x=lerp(this.from.x,x,k);p.z=lerp(this.from.z,z,k);p.y=lerp(this.from.y,f.y,k*k)+(up?Math.sin(k*PI)*1.2:0)}else p.y=damp(p.y,ph.ground(p.x,p.z,p.y+.4),14,dt);v.set(0,0,0);this.ground=!up||this.t>t1;
@@ -77,7 +77,7 @@ export const Moves={
   if(!push||this.t>(this.along?1.7:1.35)){this.wl0=.4;this.st='move';v.x+=n.nx*2;v.z+=n.nz*2;return false}this.wn=h;const k=8*dt;p.x+=(h.x+h.nx*.38-p.x)*Math.min(1,k*2);p.z+=(h.z+h.nz*.38-p.z)*Math.min(1,k*2);
   if(this.along){const tx=h.nz*this.along,tz=-h.nx*this.along;v.x=damp(v.x,tx*10.5,8,dt);v.z=damp(v.z,tz*10.5,8,dt);v.y=damp(v.y,this.t<.8?1.2:-3,3,dt);this.yaw=Math.atan2(tx,tz)}else{v.x=v.z=0;v.y=damp(v.y,this.t<1.0?6.6:0,5,dt);this.yaw=Math.atan2(-h.nx,-h.nz)}p.addScaledVector(v,dt);const g=W.phys.ground(p.x,p.z,p.y,.2);if(p.y<=g&&v.y<=0){p.y=g;this.st='move';this.ground=true}const q=Math.floor(this.t*7);if(q!=this.wq){this.wq=q;W.au.fx('step',.8)}return true},
  // ---- poses for all of the above
- flowPose(h,dt){const v=this.v,s=this.st,a=this.a,t=this.t;h.mood='open';
+ flowPose(h,dt){const v=this.v,s=this.st,a=this.a,t=this.t;h.mood='open';if(this.onto)return this.ontoPose(h,dt);if(this.bo_)this.boards(0);
   if(s=='swing'){const up=a?clamp(v.y/16,-1,1):0;h.k=11;h.set({hx:-.15+up*.75,sx:-.12,cx:-.08,nx:.05-up*.4,Rf:2.9,Ro:.1,Rb:.15,Lf:2.5,Lo:.25,Lb:.55,lf:up>0?.95:-.25,lk:up>0?.9:.75,rf:up>0?.55:-.55,rk:up>0?1.3:1.0,la:.5,ra:.5});return 1}
   if(s=='zip'){h.k=20;h.set({hx:.75,sx:.1,nx:-.6,Rf:2.8,Ro:.05,Rb:.05,Lf:-.5,Lo:.4,Lb:.5,lf:.4,lk:.9,rf:-.5,rk:.6,la:.6,ra:.6});return 1}
   if(s=='perch'){h.k=12;h.set({hy:-.50,hx:.20,sx:.35,cx:.15,nx:-.25,lf:1.6,lk:2.35,rf:1.3,rk:2.25,lo:.35,ro:.35,la:.55,ra:.75,Lf:.9,Lb:.5,Lo:.25,Rf:.55,Rb:.8,Ro:.35});return 1}
