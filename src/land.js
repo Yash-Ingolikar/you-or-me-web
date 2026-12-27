@@ -12,6 +12,15 @@ void cityG(vec3 w,inout vec3 base,out float wet){vec2 q=coast(w.xz);float d=q.x,
 vec3 wetC(vec3 c,vec3 w,vec3 N,float wet){if(wet<=0.)return c;vec3 V=normalize(cameraPosition-w);vec4 a=texture(uNoise,w.xz*.23),b=texture(uNoise,w.xz*1.3);vec3 n=normalize(vec3((a.r-.5)*.10+(b.r-.5)*.05,1.,(a.a-.5)*.10+(b.a-.5)*.05));vec3 R=reflect(-V,n);float f=.03+.97*pow(1.-max(dot(n,V),0.),5.);c=mix(c*mix(1.,.72,wet),skyGrad(normalize(vec3(R.x,max(R.y,.02)*.8,R.z))),wet*min(f*1.1,.62));
  // the lamps, pulled long towards you
  float sg=sign(cameraPosition.z-w.z);vec2 q=coast(w.xz);float k0=floor(q.y/24.);for(int i=0;i<5;i++){float s=(k0+.5-sg*(float(i)-.5))*24.;s=floor(s/24.+.5)*24.;float t=-180.*s/52900.,l=sqrt(1.+t*t);vec2 nr=vec2(1.,-t)/l,p=vec2(shoreX(s),s)+nr*23.3;for(int j=0;j<2;j++){vec3 L=vec3(p.x,12.9,p.y);L.xz+=nr*(float(j)*5.4-2.7);vec3 D=normalize(L-w);vec2 hr=normalize(R.xz),hd=normalize(D.xz);float side=1.-dot(hr,hd);float up=abs(D.y-R.y);float sp=exp(-side*420.)*exp(-up*up*22.);c+=vec3(1.5,.92,.42)*sp*wet*uNight*1.15*min(1.,f*8.+.25);}}return c;}`;
+// the frozen lake: cracks at two depths, trapped air, the sky lying on top of it
+const ICE=`
+vec3 iceG(vec3 w,vec3 base,float d){vec3 V=normalize(cameraPosition-w);vec2 p=w.xz,q=p-V.xz/max(V.y,.12)*.9;float lod=smoothstep(140.,20.,d);
+ float a=texture(uNoise,p*.021+texture(uNoise,p*.02).ra*.05).g,b=texture(uNoise,q*.034+.4).g,f=texture(uNoise,p*.11+.2).g;vec4 n=texture(uNoise,q*.012);
+ vec3 c=mix(base*.55,base*1.12,smoothstep(.35,.68,n.r));c=mix(c,vec3(.02,.12,.20),smoothstep(.55,.72,n.a)*.45);
+ c=mix(c,vec3(.72,.92,1.02),smoothstep(.030,.004,b)*.45);c=mix(c,vec3(.93,1.,1.06),smoothstep(.022,.003,a)*.9);c=mix(c,vec3(.85,.97,1.03),smoothstep(.02,.0,f)*.35*lod);
+ vec2 u=q*2.2;vec2 id=floor(u);float h=hash1(id);float r=length(fract(u)-.5-.3*(vec2(h,fract(h*7.))-.5));c=mix(c,vec3(.80,.95,1.),smoothstep(.05+.13*h,.02+.10*h,r)*step(.72,h)*.55*lod);
+ float dr=smoothstep(.52,.66,texture(uNoise,p*.016+vec2(.3,.1)).r+(texture(uNoise,p*.2).a-.5)*.2);return mix(c,vec3(.93,.96,1.03),dr*.8);}
+vec3 iceR(vec3 c,vec3 w,float k){vec3 V=normalize(cameraPosition-w);vec4 a=texture(uNoise,w.xz*.31);vec3 n=normalize(vec3((a.r-.5)*.07,1.,(a.a-.5)*.07));vec3 R=reflect(-V,n);float f=.05+.95*pow(1.-max(dot(n,V),0.),4.);vec3 s=skyGrad(normalize(vec3(R.x,max(R.y,.02),R.z)));c=mix(c,s,k*min(f*.95,.72));vec3 H=normalize(V+uSunPos);c+=uFogSun*pow(max(dot(n,H),0.),420.)*1.6*k*(1.-uNight);return c;}`;
 const HMV=`float hAt(vec2 p){return textureLod(uHm,wuv(p),0.).r;}`;
 export class Land{
  constructor(scene){this.scene=scene;this.chunks=[];const CS=64,n=WORLD/CS;
@@ -19,7 +28,7 @@ export class Land{
   for(let j=0;j<m-1;j++)for(let i=0;i<m-1;i++){const a=j*m+i,b=a+1,c=a+m,d=c+1;ix.push(a,c,b,b,c,d)}
   g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('normal',new T.Float32BufferAttribute(new Float32Array(p.length).fill(0).map((_,i)=>i%3==1?1:0),3));g.setAttribute('uv',new T.Float32BufferAttribute(new Float32Array(p.length/3*2),2));g.setIndex(ix);return g};
  this.geo=[mk(64),mk(32),mk(16),mk(8)];
- const mat=toon({veins:1,rim:0,edge:.55,soft:.05,vHead:HMV,fHead:COAST,vWorld:`worldPosition.y=hAt(worldPosition.xz)-position.y*3.;wn=normalize(textureLod(uNm,wuv(worldPosition.xz),0.).xyz*2.-1.);`,
+ const mat=toon({veins:1,rim:0,edge:.55,soft:.05,vHead:HMV,fHead:COAST+ICE,vWorld:`worldPosition.y=hAt(worldPosition.xz)-position.y*3.;wn=normalize(textureLod(uNm,wuv(worldPosition.xz),0.).xyz*2.-1.);`,
  fBase:`float wet=0.;vec2 wp=wuv(vW.xz);N=normalize(texture(uNm,wp).xyz*2.-1.);vec4 cm=texture(uCm,wp);base=cm.rgb;
  vec4 n1=texture(uNoise,vW.xz*.045),n2=texture(uNoise,vW.xz*.011);float d=distance(vW,cameraPosition);
  // painterly dabs
@@ -29,10 +38,14 @@ export class Land{
  float st=texture(uNoise,vec2((vW.x+vW.z)*.012,vW.y*.075)).r;float cr=texture(uNoise,vec2((vW.x-vW.z)*.05,vW.y*.028)).r;
  vec3 rock=mix(vec3(.50,.47,.52),vec3(.73,.68,.66),smoothstep(.42,.50,st));rock=mix(rock,vec3(.86,.80,.74),smoothstep(.57,.61,cr)*.7);rock*=1.-.30*smoothstep(.40,.36,cr);
  rock=mix(rock,vec3(.60,.62,.76),smoothstep(60.,110.,vW.y)*.7);rock=mix(rock,cm.rgb,smoothstep(.62,.68,n1.a+N.y*.18)*.55);
+ float ice=0.;if(uSnow>.5){ice=texture(uRegion,wp).r;vec4 b1=texture(uNoise,vW.xz*.0055);st=texture(uNoise,vec2((vW.x-vW.z)*.007+b1.a*.5,vW.y*.030+b1.r*.9)).r;cr=texture(uNoise,vec2((vW.x+vW.z)*.024+b1.r*.6,vW.y*.016)).r;rk=smoothstep(.30,.40,slope+(b1.r-.5)*.42+(st-.5)*.24);rock=mix(vec3(.25,.27,.36),vec3(.47,.48,.56),smoothstep(.40,.56,st));rock=mix(rock,vec3(.60,.60,.66),smoothstep(.56,.62,cr)*.6);rock*=1.-.35*smoothstep(.42,.36,cr);rock=mix(rock,vec3(.93,.96,1.05),smoothstep(.56,.62,texture(uNoise,vec2((vW.x+vW.z)*.006,vW.y*.05)).a*.5+N.y*.42));
+  float rp=texture(uNoise,vec2(vW.x*.055+vW.z*.02,vW.z*.21-vW.x*.05)).r;float lo=smoothstep(90.,12.,d);base=mix(base,vec3(1.0,1.02,1.08)*(.92+.10*b1.a),.55*(1.-ice)*smoothstep(.45,.75,dot(base,vec3(.333))));base*=.97+.08*smoothstep(.40,.60,rp)*lo;N=normalize(N+vec3(0.,0.,(rp-.5)*.34*lo)*(1.-ice));if(ice>.01)base=mix(base,iceG(vW,base,d),ice);rk*=1.-ice;}
  if(uCity>.5)rk=0.;base=mix(base,rock,rk);edge=mix(.0,.75,rk);if(uCity>.5)cityG(vW,base,wet);
  // wet caustics
  if(vW.y<.35){float ca=texture(uNoise,vW.xz*.05+uTime*.006).g*texture(uNoise,vW.xz*.043-uTime*.007).g;base+=smoothstep(.03,.006,ca)*.16*smoothstep(.3,-.4,vW.y)*smoothstep(-6.,-1.,vW.y);}`,
- fPost:`if(uCity>.5)c=wetC(c,vW,N,wet);float g0=gust(vW.xz)*smoothstep(.2,.8,cm.a)*(1.-rk);c+=c*g0*.13;`});
+ fPost:`if(uCity>.5)c=wetC(c,vW,N,wet);if(uSnow>.5){if(ice>.01)c=iceR(c,vW,ice);
+ // the sun picks out single crystals, and snow in shade is blue
+ vec2 gp=vW.xz*26.;vec2 gi=floor(gp);float gh=hash1(gi);vec3 gv=normalize(cameraPosition-vW);float gl=step(.985,gh)*pow(.5+.5*sin(gh*900.+dot(gv.xz,vec2(37.,29.))+uTime*.4),24.)*smoothstep(26.,5.,d)*smoothstep(.4,.1,length(fract(gp)-.5));c+=vec3(1.4,1.35,1.25)*gl*(1.-rk)*(1.-ice)*sh;}float g0=gust(vW.xz)*smoothstep(.2,.8,cm.a)*(1.-rk);c+=c*g0*.13;`});
  this.mat=mat;for(let j=0;j<n;j++)for(let i=0;i<n;i++){let lo=1e9,hi=-1e9;const s=CS/TX;for(let b=0;b<=s;b+=2)for(let a=0;a<=s;a+=2){const h=H[Math.min(N-1,j*s+b)*N+Math.min(N-1,i*s+a)];if(h<lo)lo=h;if(h>hi)hi=h}
   if(hi<-13)continue;const m=new T.Mesh(this.geo[3],mat);m.position.set(i*CS-HALF,0,j*CS-HALF);m.updateMatrixWorld();m.matrixAutoUpdate=false;m.receiveShadow=true;m.frustumCulled=false;m.box=new T.Box3(new T.Vector3(m.position.x,lo-4,m.position.z),new T.Vector3(m.position.x+CS,hi+1,m.position.z+CS));this.chunks.push(m);scene.add(m)}
  // grass
@@ -91,13 +104,14 @@ export class Land{
 }
 // Petals / leaves / snow / fireflies drifting around the camera, plus anime wind streaks
 export class Air{
- constructor(scene){const n=700,g=new T.InstancedBufferGeometry,pl=new T.PlaneGeometry(1,1);g.index=pl.index;g.setAttribute('position',pl.attributes.position);g.setAttribute('uv',pl.attributes.uv);const R=rng(4),o=new Float32Array(n*4);for(let i=0;i<n*4;i++)o[i]=R();g.setAttribute('off',new T.InstancedBufferAttribute(o,4));g.instanceCount=n;
- this.m=new T.Mesh(g,fx({uniforms:{},vHead:'attribute vec4 off;varying vec4 vK;varying float vS;',fHead:'varying vec4 vK;varying float vS;',vs:`float S=46.;vec3 v=vec3(uWind.x*1.9,-.75-.5*off.w,uWind.y*1.9)*mix(.35,1.,uWind.z);vec3 ce=cameraPosition+uCamF*S*.3;vec3 p=off.xyz*S+v*uTime+vec3(sin(uTime*.9+off.w*30.),sin(uTime*1.3+off.x*30.)*.4,cos(uTime*.8+off.w*20.))*.9;p+=floor((ce-p)/S+.5)*S;
+ constructor(scene){const n=2400,g=new T.InstancedBufferGeometry,pl=new T.PlaneGeometry(1,1);g.index=pl.index;g.setAttribute('position',pl.attributes.position);g.setAttribute('uv',pl.attributes.uv);const R=rng(4),o=new Float32Array(n*4);for(let i=0;i<n*4;i++)o[i]=R();g.setAttribute('off',new T.InstancedBufferAttribute(o,4));g.instanceCount=700;this.g=g;
+ this.m=new T.Mesh(g,fx({uniforms:{},vHead:'attribute vec4 off;varying vec4 vK;varying float vS;',fHead:'varying vec4 vK;varying float vS;',vs:`float S=46.;vec3 v=vec3(uWind.x*1.9,-.75-.5*off.w,uWind.y*1.9)*mix(.35,1.,uWind.z);float st=max(uSnow-.75,0.);if(uSnow>.5)v=vec3(uWind.x*(1.5+st*14.),-1.6-off.w*1.4,uWind.y*(1.5+st*14.));vec3 ce=cameraPosition+uCamF*S*.3;vec3 p=off.xyz*S+v*uTime+vec3(sin(uTime*.9+off.w*30.),sin(uTime*1.3+off.x*30.)*.4,cos(uTime*.8+off.w*20.))*.9;p+=floor((ce-p)/S+.5)*S;
  vec2 uvw=wuv(p.xz);vec4 rg=textureLod(uRegion,uvw,0.);float h=textureLod(uHm,uvw,0.).r;float hu=blight(p.xz);float a=p.y-h;float mode=0.;vec3 col=mix(vec3(1.,.58,.78),vec3(1.,.82,.92),off.w);float den=.10+rg.g*.9;
  if(rg.r>.3){mode=1.;col=vec3(.92,.80,.36);den=.45;}
  if(hu>.5){mode=off.w>.72?4.:1.;col=mode>3.?vec3(.35,1.5,.6):vec3(.09,.07,.14);den=.34;p.y=h+mod(-(p.y-h)+S*2.,S*.4)+.1;a=1.;}
  else if(uNight>.4&&off.w>.45){mode=3.;col=vec3(1.4,1.25,.5);den=.8;p.y=h+.4+off.y*3.2+sin(uTime*.6+off.x*40.)*.5;a=1.;}
- float sz=mode>3.5?.05:mode>2.5?.07:mode>1.5?.055+.05*off.w:.085+.05*off.w;float on=step(fract(off.x*13.7+off.z*5.1),den)*step(0.,a)*step(0.,p.y);float r=uTime*(1.+off.w*2.)+off.x*40.;vec3 cr=normalize(vec3(viewMatrix[0][0],viewMatrix[1][0],viewMatrix[2][0])),cu=normalize(vec3(viewMatrix[0][1],viewMatrix[1][1],viewMatrix[2][1]));vec2 q=position.xy;q.x*=mode<1.5?.35+.65*abs(cos(r)):1.;q=mat2(cos(r*.6),sin(r*.6),-sin(r*.6),cos(r*.6))*q;float dd=distance(p,cameraPosition);p+=(cr*q.x+cu*q.y)*sz*2.*on*smoothstep(1.,3.,dd);vW=p;
+ if(uSnow>.5){mode=2.;col=vec3(1.05,1.07,1.12);den=uSnow-.5;a=1.;}
+ float sz=mode>3.5?.05:mode>2.5?.07:mode>1.5?.055+.05*off.w:.085+.05*off.w;float on=step(fract(off.x*13.7+off.z*5.1),den)*step(0.,a)*step(0.,p.y);float r=uTime*(1.+off.w*2.)+off.x*40.;vec3 cr=normalize(vec3(viewMatrix[0][0],viewMatrix[1][0],viewMatrix[2][0])),cu=normalize(vec3(viewMatrix[0][1],viewMatrix[1][1],viewMatrix[2][1]));vec2 q=position.xy;q.x*=mode<1.5?.35+.65*abs(cos(r)):1.;q=mat2(cos(r*.6),sin(r*.6),-sin(r*.6),cos(r*.6))*q;float dd=distance(p,cameraPosition);if(uSnow>.5){sz*=1.+st*.4;p+=normalize(v)*position.y*st*.9*on;}p+=(cr*q.x+cu*q.y)*sz*2.*on*smoothstep(1.,3.,dd);vW=p;
  vS=mode;vK=vec4(col*mix(uSunCol,vec3(1.),mode>2.5?1.:0.),mode>2.5?.5+.5*sin(uTime*2.+off.x*60.):1.);gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);`,
  fs:`vec2 q=vUv*2.-1.;float r=length(q);if(vS<.5){float a=atan(q.x,q.y);float pe=.95-.30*smoothstep(.45,0.,abs(a))-.25*abs(sin(a*.5));if(r>pe)discard;c=vec4(vK.rgb*(.92+.16*q.y),1.);}else if(vS<1.5){if(abs(q.x)>(1.-q.y*q.y)*.55)discard;c=vec4(vK.rgb,1.);}else if(vS<2.5){c=vec4(vK.rgb,smoothstep(1.,.3,r)*.9);}else c=vec4(vK.rgb*2.,smoothstep(1.,.1,r)*vK.a);`}));
  this.m.frustumCulled=false;this.m.renderOrder=20;scene.add(this.m);

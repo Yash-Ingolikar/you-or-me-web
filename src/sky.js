@@ -14,7 +14,7 @@ const K=[ // hour, zenith, mid, horizon, sun, shade, glow, cloudLit, cloudShade,
 const BSH=new T.Vector3(.40,.40,.66);
 export class Sky{
  constructor(r,scene){this.scene=scene;this.hour=9.2;this.aurora={value:0};
- this.dome=new T.Mesh(new T.SphereGeometry(3600,40,24),fx({side:T.BackSide,uniforms:{uAur:this.aurora},fHead:'uniform float uAur;',vs:`vW=position;vec4 p=projectionMatrix*mat4(mat3(viewMatrix))*vec4(position,1.);gl_Position=p.xyww;gl_Position.z=p.w*.999999;`,
+ this.dome=new T.Mesh(new T.SphereGeometry(3600,40,24),fx({side:T.BackSide,uniforms:{uAur:this.aurora,uSt:{value:0}},fHead:'uniform float uAur,uSt;',vs:`vW=position;vec4 p=projectionMatrix*mat4(mat3(viewMatrix))*vec4(position,1.);gl_Position=p.xyww;gl_Position.z=p.w*.999999;`,
  fs:`vec3 d=normalize(vW);vec3 s=skyGrad(d);float sd=dot(d,uSunPos);
  // high brush-stroke cirrus
  if(d.y>.02){vec2 q=d.xz/(d.y+.22);vec2 k=vec2(q.x*.16+q.y*.05,q.y*.55-q.x*.12)*.55+uTime*.0012;float w=nz(k+nz(q*.12).rg*.12).r*.6+nz(k*vec2(2.1,3.3)).a*.4;float ci=smoothstep(.50,.74,w)*smoothstep(.02,.25,d.y)*(.75-.5*d.y);s=mix(s,mix(uCShade,uCLit,.8),ci*mix(.62,.2,uNight)*(1.-uBlk*.8));}
@@ -27,7 +27,7 @@ export class Sky{
  float mw=exp(-pow(dot(d,normalize(vec3(.6,.35,-.7)))*4.2,2.));float mn=nz(d.xz*.35+d.y*.2).r*.6+nz(d.xz*1.3).a*.4;s+=mw*smoothstep(.35,.8,mn)*vec3(.34,.33,.62)*uNight*ho*.8;
  // aurora
  if(uAur>0.&&d.y>.03){vec3 au=vec3(0.);for(int i=0;i<9;i++){float fi=float(i);float hh=.55+fi*.055;vec2 p=d.xz/d.y*hh;float b=nz(vec2(p.x*.05+uTime*.002,p.y*.022+uTime*.0015)).r;float band=exp(-pow((b-.5)*26.,2.));au+=band*mix(vec3(.15,1.,.62),vec3(.55,.35,1.),fi/8.)*exp(-fi*.22);}s+=au*uAur*uNight*.38*smoothstep(.03,.3,d.y)*smoothstep(.3,-.45,d.z);}}
- c=vec4(s,1.);`}));
+ s=mix(s,skyGrad(d),uSt);c=vec4(s,1.);`}));
  this.dome.material.transparent=false;this.dome.material.depthTest=true;this.dome.renderOrder=10;this.dome.frustumCulled=false;scene.add(this.dome);
  this.clouds(r,scene);
  this.sun=new T.DirectionalLight(0xffffff,1);this.sun.castShadow=true;this.setShadow(2048,72);scene.add(this.sun,this.sun.target)}
@@ -63,7 +63,9 @@ export class Sky{
  S(G.uZen,m(1));S(G.uMid,m(2));S(G.uHor,m(3));let sc=m(4);S(G.uShade,m(5));S(G.uFogSun,m(6));S(G.uCLit,m(7));S(G.uCShade,m(8));G.uNight.value=lerp(a[9],b[9],t);G.uGold.value=lerp(a[10],b[10],t);G.uFogD.value=lerp(a[11],b[11],t);
  const an=(h-6)/12*Math.PI;G.uSunPos.value.set(Math.cos(an)*.9,Math.sin(an)*.86,.42).normalize();
  const s=G.uSunDir.value;const day=h>5.6&&h<18.55;if(day)s.copy(G.uSunPos.value);else{s.copy(G.uSunPos.value).negate();s.y=Math.abs(s.y)+.12}s.y=Math.max(s.y,.22);s.normalize();
- const dim=Math.min(1,Math.abs(h-5.6)*2.2+.0,Math.abs(h-18.55)*2.2);const sh=G.uShade.value;sc=[lerp(sh.x,sc[0],dim),lerp(sh.y,sc[1],dim),lerp(sh.z,sc[2],dim)];{const b=G.uBlk.value;sc=sc.map((v,i)=>lerp(v,[.74,.74,.96][i],b));const q=G.uShade.value;q.lerp(BSH,b);G.uFogD.value=lerp(G.uFogD.value,3.1,b)}S(G.uSunCol,sc);
+ const dim=Math.min(1,Math.abs(h-5.6)*2.2+.0,Math.abs(h-18.55)*2.2);const sh=G.uShade.value;sc=[lerp(sh.x,sc[0],dim),lerp(sh.y,sc[1],dim),lerp(sh.z,sc[2],dim)];{const b=G.uBlk.value;sc=sc.map((v,i)=>lerp(v,[.74,.74,.96][i],b));const q=G.uShade.value;q.lerp(BSH,b);G.uFogD.value=lerp(G.uFogD.value,3.1,b)}
+ // thin mountain air, and the blizzard
+ if(G.uSnow.value>.5){const k=this.storm||0,n=G.uNight.value;G.uFogD.value*=.62;const wz=[lerp(.62,.10,n),lerp(.68,.13,n),lerp(.80,.24,n)],wh=[lerp(.84,.17,n),lerp(.88,.21,n),lerp(.96,.34,n)];const W=(u,c)=>{u.value.x=lerp(u.value.x,c[0],k);u.value.y=lerp(u.value.y,c[1],k);u.value.z=lerp(u.value.z,c[2],k)};W(G.uZen,wz);W(G.uMid,wh);W(G.uHor,wh);W(G.uFogSun,wh);W(G.uCLit,wh);W(G.uCShade,wz);G.uFogD.value=lerp(G.uFogD.value,this.fogS??17,k);sc=sc.map((v,i)=>lerp(v,[.62,.66,.76][i],k*.85));this.dome.material.uniforms.uSt.value=k}else this.dome.material.uniforms.uSt.value=0;S(G.uSunCol,sc);
  // stable shadow frustum: snap to texels in light space
  const L=this.sun,tx=this.rad*2/this.res*2;const z=s.clone(),x=new T.Vector3(0,1,0).cross(z).normalize(),y=z.clone().cross(x);const px=Math.round(focus.dot(x)/tx)*tx,py=Math.round(focus.dot(y)/tx)*tx,pz=focus.dot(z);
  L.target.position.set(0,0,0).addScaledVector(x,px).addScaledVector(y,py).addScaledVector(z,pz);L.position.copy(L.target.position).addScaledVector(z,260);L.updateMatrixWorld();L.target.updateMatrixWorld()}

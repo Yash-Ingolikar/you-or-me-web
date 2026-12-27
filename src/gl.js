@@ -3,9 +3,9 @@ import*as T from'three';import{noise,rng}from'./util.js';import{WORLD}from'./map
 T.ColorManagement.enabled=false;
 const V3=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),V4=(x=0,y=0,z=0,w=0)=>new T.Vector4(x,y,z,w);
 export const G={uTime:{value:0},uSunDir:{value:V3(.4,.7,.5)},uSunPos:{value:V3(.4,.7,.5)},uSunCol:{value:V3(1.06,1,.92)},uShade:{value:V3(.55,.6,.85)},uZen:{value:V3()},uMid:{value:V3()},uHor:{value:V3()},uFogSun:{value:V3()},uFogD:{value:1},uNight:{value:0},uGold:{value:0},
- uWind:{value:V4(1,.3,1,0)},uNoise:{value:null},uRegion:{value:null},uHm:{value:null},uNm:{value:null},uCm:{value:null},uBl:{value:V4(0,0,0,0)},uCl:{value:[0,1,2,3,4].map(()=>V4())},uBlk:{value:0},uPlayer:{value:V4()},uPL:{value:[0,1,2,3,4,5].map(()=>V4(0,-999,0,1))},uPLc:{value:[0,1,2,3,4,5].map(()=>V3())},uCamF:{value:V3()},uCLit:{value:V3(1,1,1)},uCShade:{value:V3(.7,.78,.95)},uPulse:{value:V4(0,0,-1,0)},uCity:{value:0},uRoom:{value:V3()}};
+ uWind:{value:V4(1,.3,1,0)},uNoise:{value:null},uRegion:{value:null},uHm:{value:null},uNm:{value:null},uCm:{value:null},uBl:{value:V4(0,0,0,0)},uCl:{value:[0,1,2,3,4].map(()=>V4())},uBlk:{value:0},uPlayer:{value:V4()},uPL:{value:[0,1,2,3,4,5].map(()=>V4(0,-999,0,1))},uPLc:{value:[0,1,2,3,4,5].map(()=>V3())},uCamF:{value:V3()},uCLit:{value:V3(1,1,1)},uCShade:{value:V3(.7,.78,.95)},uPulse:{value:V4(0,0,-1,0)},uCity:{value:0},uSnow:{value:0},uRoom:{value:V3()}};
 export const LIB=`
-uniform float uTime,uFogD,uNight,uGold,uCity;uniform vec3 uRoom;uniform vec3 uSunDir,uSunPos,uSunCol,uShade,uZen,uMid,uHor,uFogSun,uCamF,uCLit,uCShade;uniform vec4 uWind,uPlayer,uPulse;uniform sampler2D uNoise,uRegion,uHm,uNm,uCm;uniform vec4 uBl,uCl[5];uniform float uBlk;uniform vec4 uPL[6];uniform vec3 uPLc[6];
+uniform float uTime,uFogD,uNight,uGold,uCity,uSnow;uniform vec3 uRoom;uniform vec3 uSunDir,uSunPos,uSunCol,uShade,uZen,uMid,uHor,uFogSun,uCamF,uCLit,uCShade;uniform vec4 uWind,uPlayer,uPulse;uniform sampler2D uNoise,uRegion,uHm,uNm,uCm;uniform vec4 uBl,uCl[5];uniform float uBlk;uniform vec4 uPL[6];uniform vec3 uPLc[6];
 const float WORLD=${WORLD}.;
 float hash1(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 vec2 wuv(vec2 p){return p/WORLD+.5;}
