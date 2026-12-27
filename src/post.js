@@ -60,7 +60,7 @@ export class Post{
  render(scene,cam,sunNDC,sunVis){const r=this.r,B=this.B;r.setRenderTarget(this.A);r.render(scene,cam);r.info.last={calls:r.info.render.calls,tris:r.info.render.triangles};
  const sm=r.shadowMap.autoUpdate;r.shadowMap.autoUpdate=false;
  let U;if((this.opt.ao??.8)>0){U=this.mAO.uniforms;U.tD.value=this.A.depthTexture;U.near.value=cam.near;U.far.value=cam.far;U.pr.value.set(.5*cam.projectionMatrix.elements[0],.5*cam.projectionMatrix.elements[5]);this.pass(this.mAO,this.O[0]);U=this.mBl.uniforms;U.t.value=this.O[0].texture;U.tD.value=this.A.depthTexture;U.near.value=cam.near;U.far.value=cam.far;U.px.value.set(2/this.w,2/this.h);this.pass(this.mBl,this.O[1])}
- U=this.mEdge.uniforms;U.tC.value=this.A.textures[0];U.tN.value=this.A.textures[1];U.tD.value=this.A.depthTexture;U.px.value.set(1/this.w,1/this.h);U.near.value=cam.near;U.far.value=cam.far;U.lines.value=this.opt.lines;U.ao.value=(this.opt.ao??.8)*(this.aoK??1);U.tO.value=this.O[1].texture;U.th.value=Math.max(.75,this.h/1080);this.pass(this.mEdge,this.E);
+ U=this.mEdge.uniforms;U.tC.value=this.A.textures[0];U.tN.value=this.A.textures[1];U.tD.value=this.A.depthTexture;U.px.value.set(1/this.w,1/this.h);U.near.value=cam.near;U.far.value=cam.far;U.lines.value=this.opt.lines;U.ao.value=(this.opt.ao??.8)*(this.aoK??.7);U.tO.value=this.O[1].texture;U.th.value=Math.max(.75,this.h/1080);this.pass(this.mEdge,this.E);
  const F=this.mFin.uniforms;
  if(this.opt.bloom){U=this.mPre.uniforms;U.t.value=this.E.texture;U.px.value.set(.5/this.w,.5/this.h);this.pass(this.mPre,B[0]);
  for(let i=1;i<B.length;i++){U=this.mDown.uniforms;U.t.value=B[i-1].texture;U.px.value.set(1/B[i-1].width,1/B[i-1].height);this.pass(this.mDown,B[i])}
