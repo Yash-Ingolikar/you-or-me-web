@@ -5,6 +5,8 @@ export class Bot{
  think(h,dt){const W=this.W,I=this.I,P=W.me,F=W.foes,p=h.p;I.m=0;I.sprint=false;I.guard=false;h.hold=false;I.k=1;this.t-=dt;this.d-=dt;if(!h.alive||h.frozen||h.st=='bond')return I;
   const to=(x,z,near,run)=>{const dx=x-p.x,dz=z-p.z,d=Math.hypot(dx,dz);if(d>near){I.wy=Math.atan2(dx,dz)+this.dodgeTrees(h,Math.atan2(dx,dz));I.m=clamp((d-near)*.9+.25,0,1);I.sprint=!!run&&d>7}return d};
   if(h.onto)return this.onto(h,P,I,dt);
+  // on the other side of a wall: get on with your own job
+  if(W.apart&&h.ana){const j=W.story.job;if(j&&j.r==h.role){const d=to(j.x,j.z,.7);if(d<1.3){this.jt=(this.jt||0)+dt;if(this.jt>3){this.jt=0;W.raise(j.n)}}}return I}
   if(P.st=='ride'&&h.st=='move'&&h.ground){const q=W.herd.find(q=>q.role==h.role&&!q.rider);if(q){const d=to(q.p.x,q.p.z,1.2,1);if(d>14)h.act('call',{i:q.i});if(d<2.6)h.act('mount',{i:q.i});return I}}
   h.cr=!!P.cr&&h.st=='move'&&h.ground;
   // on the rope: let go on the way up, catch the next one on the way down
@@ -20,14 +22,15 @@ export class Bot{
   // 3. the kolam is Ana's
   if(h.ana&&W.kolJob){const b=W.kolJob,d=to(b.x,b.z+4.6,.5,1);if(d<1){W.kolSet(true);return I}if(nd>3)return I;I.m=0}
   // 4. fight
-  if(threats.length&&h.armed){const pow=W.S.pow,gap=i=>h.cds[i]<=0&&pow[i]&&!(h.stolen>0);
+  if(threats.length&&h.armed){const pow=W.S.pow,gap=i=>h.cds[i]<=0&&pow[i]&&!(h.stolen>0),gap3=()=>h.cds[2]<=0&&pow[3]&&!(h.stolen>0);
    const danger=threats.find(f=>['wind','swing','dash','leap','rush','fuse'].includes(f.st)&&Math.hypot(f.x-p.x,f.z-p.z)<(f.st=='rush'?6:3.6)||f.K.boss&&this.inShape(f,p));
    if(threats.some(f=>f.st=='shout'&&f.sh?.some(q=>q&&Math.abs(Math.hypot(f.x-p.x,f.z-p.z)-q.r-2.2)<1.2))&&h.ground)h.jump();
    if(danger&&this.d<=0){if(h.threat()&&W.can('counter')&&Math.random()<.22&&h.counter()){this.d=1;return I}const boss=danger.K.boss;if(!h.ana&&!boss&&Math.random()<.5){this.gu=.5}else if(Math.random()<(boss?.9:.55)){const a=Math.atan2(p.x-(danger.ax&&danger.st=='slam'?danger.ax:danger.x),p.z-(danger.ax&&danger.st=='slam'?danger.az:danger.z))+(danger.st=='roll'||danger.st=='rush'?1.5:.4)*this.side;I.wy=h.wy=a;I.m=h.mv=1;h.dodge();this.d=.9;return I}this.d=.55}
    if(this.gu>0){this.gu-=dt;I.guard=true;return I}
    if(!h.ana){ // Ash: go for whoever threatens Ana, then the closest
-    let t=null,b=1e9;for(const f of threats){if(f.kind=='balloon'&&threats.length>1)continue;const s=Math.hypot(f.x-p.x,f.z-p.z)+Math.hypot(f.x-P.p.x,f.z-P.p.z)*.5-(f.mk>0?6:0);if(s<b){b=s;t=f}}if(!t)t=nf;const d=Math.hypot(t.x-p.x,t.z-p.z)-t.r;const n=threats.filter(f=>Math.hypot(f.x-p.x,f.z-p.z)<5.5).length;if(gap(0)&&(n>=2||t.K.boss&&d<4)){h.cast(0);return I}if(gap(1)&&threats.length>1&&this.t<=0){this.t=2;h.lock=t;h.cast(1);h.lock=null;return I}if(d>1.7)to(t.x,t.z,t.r+1.4,1);if(d<2.5&&this.t<=0){I.wy=h.wy=Math.atan2(t.x-p.x,t.z-p.z);h.attack();this.t=t.K.boss?.34:.30}return I}
+    let t=null,b=1e9;for(const f of threats){if(f.kind=='balloon'&&threats.length>1)continue;const s=Math.hypot(f.x-p.x,f.z-p.z)+Math.hypot(f.x-P.p.x,f.z-P.p.z)*.5-(f.mk>0?6:0);if(s<b){b=s;t=f}}if(!t)t=nf;const d=Math.hypot(t.x-p.x,t.z-p.z)-t.r;const n=threats.filter(f=>Math.hypot(f.x-p.x,f.z-p.z)<5.5).length;if(gap(0)&&(n>=2||t.K.boss&&d<4)){h.cast(0);return I}if(gap3()&&(t.K.ice||t.K.boss||t.st=='ice'||n>2)&&d<9){h.cast(2);return I}if(gap(1)&&threats.length>1&&this.t<=0){this.t=2;h.lock=t;h.cast(1);h.lock=null;return I}if(d>1.7)to(t.x,t.z,t.r+1.4,1);if(d<2.5&&this.t<=0){I.wy=h.wy=Math.atan2(t.x-p.x,t.z-p.z);h.attack();this.t=t.K.boss?.34:.30}return I}
    // Ana: keep some distance, mark for Ash, heal early
+   if(gap3()&&nd<8&&threats.filter(f=>f.st!='ice'&&Math.hypot(f.x-p.x,f.z-p.z)<9).length>1){h.cast(2);return I}
    const low=Math.min(h.hp/h.max,P.hp/P.max);if(gap(1)&&low<.6){if(W.dist<5.5){h.cast(1);return I}to(P.p.x,P.p.z,4,1);return I}
    const n=threats.filter(f=>nf&&Math.hypot(f.x-nf.x,f.z-nf.z)<4.5).length;if(gap(0)&&(n>=3||nd<3.5)&&nd<18){h.cast(0);return I}
    if(nd<5){const a=Math.atan2(p.x-nf.x,p.z-nf.z)+.5*this.side;I.wy=a;I.m=.9}else if(nd>15||W.dist>16)to(P.p.x,P.p.z,7,1);else{I.wy=Math.atan2(nf.x-p.x,nf.z-p.z)+1.5*this.side;I.m=.35;if(Math.random()<dt*.4)this.side*=-1}
@@ -40,7 +43,7 @@ export class Bot{
   if(s=='fly'){if(this.sw<0){this.sw=1.2+Math.random()*1.6;this.gx=(h.ana?6:-6)+(Math.random()-.5)*14;this.gy=(Math.random()-.4)*10}I.ix=clamp((this.gx-(h.ox||0))*.2,-1,1);I.iy=clamp((this.gy-(h.oy||0))*.25,-1,1);if(W.bolts.some(b=>b.foe&&Math.hypot(b.p.x-p.x,b.p.y-p.y,b.p.z-p.z)<13)&&Math.random()<.12){h.wy=0;h.flyRoll()}if(T_.length&&this.t<=0){this.t=.42+Math.random()*.25;const m=W.me;h.breathe()}return I}
   if(s=='ski'){const q=track(p.x,p.z,h.sk),me=q.s;let g=(h.ana?2.6:-2.6);const lane=(h.ana?1:-1);let bad=null,bd=30;for(const o of W.val.obs){const e=(o.s??0)-me;if(e>0&&e<bd&&Math.abs(o.c-q.d)<(o.r||1)+1.6){bd=e;bad=o}}if(bad)g=bad.c+(q.d>=bad.c?1:-1)*((bad.r||1)+3);g=clamp(g,-8,8);const e=g-q.d;I.ix=clamp(this.ds*e*.35,-1,1);const f=(P.sk??me)-me;I.iy=W.slide&&me-W.slide.s<55||f>6?1:f<-30?-1:.0;if(this.t<=0){const f=T_.find(f=>Math.hypot(f.x-p.x,f.z-p.z)<(h.ana?20:3.2));if(f){h.ana?h.throw_():h.rideHit();this.t=.6}}return I}
   let nf=null,nd=1e9;for(const f of T_){if(f.calm)continue;const d=Math.hypot(f.x-p.x,f.z-p.z);if(d<nd){nd=d;nf=f}}
-  if(s=='ride'&&P.st!='ride'&&P.alive&&W.dist<9&&h.speed()<8&&!W.stay){h.act('dis');return I}
+  if(s=='ride'&&P.st!='ride'&&P.alive&&W.dist<9&&h.speed()<8&&!W.stay&&!W.goals.some(g=>g.id=='m'+P.role)){h.act('dis');return I}
   if(this.t<=0&&nf){if(nd<3.4){h.rideHit();this.t=.55}else if(h.ana&&nd<24){h.throw_();this.t=.45}}
   let x=P.p.x+Math.cos(P.yaw)*3.2*(h.ana?1:-1),z=P.p.z-Math.sin(P.yaw)*3.2*(h.ana?1:-1);if(nf&&nd<26&&W.dist<24&&!h.ana){x=nf.x;z=nf.z}for(const o of W.holes)if(Math.hypot(o.x-p.x-h.v.x*.5,o.z-p.z-h.v.z*.5)<o.r+1.5){x=p.x+(p.x-o.x)*4+h.v.x;z=p.z+(p.z-o.z)*4+h.v.z}const d=Math.hypot(x-p.x,z-p.z);I.wy=Math.atan2(x-p.x,z-p.z)+this.dodgeTrees(h,Math.atan2(x-p.x,z-p.z));I.m=clamp(d*.25,0,1);if(d<1.2)I.m=0;I.sprint=d>7||P.speed()>9;return I}
  // the thread carries them after you when you leave the ground

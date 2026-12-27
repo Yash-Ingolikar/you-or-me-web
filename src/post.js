@@ -50,7 +50,7 @@ export class Post{
  c=mix(c,c*c*(3.-2.*c),.30);c+=vec3(.016,.006,.03)*(1.-l);
  vec2 q=v-.5;float vg=dot(q,q);{vec2 g=floor(gl_FragCoord.xy*.7);float pa=fract(sin(dot(g,vec2(12.98,78.23)))*43758.5)*.5+fract(sin(dot(floor(g*.31),vec2(39.3,11.1)))*23421.6)*.5;c*=mix(1.,.93+.12*pa,uBlk*.8+.12);}c*=1.-(vig+uBlk*.45)*vg*.75;c=mix(c,vec3(.75,.08,.16),hurt*smoothstep(.12,.5,vg)*.75);
  if(speed>0.){float an=atan(q.y,q.x*asp);float s=fract(sin(floor(an*42.)*12.3+floor(uTime*14.))*4375.);c+=speed*step(.86,s)*smoothstep(.16,.42,vg)*.28;}
- if(frost>0.){vec2 fp=q*vec2(asp,1.);vec2 g=abs(q)*2.;float e=max(g.x,g.y);float n=frN(fp*7.)*.5+frN(fp*17.)*.3+frN(fp*41.)*.2;float k=smoothstep(1.12-frost*.62,1.18-frost*.25,e+(n-.5)*.55);c=mix(c,vec3(.80,.90,1.02)*(.75+.5*n),k*.82);}
+ if(frost>0.){vec2 fp=q*vec2(asp,1.);vec2 g=abs(q)*2.;float e=max(g.x,g.y);float n=frN(fp*7.)*.5+frN(fp*17.)*.3+frN(fp*41.)*.2;float k=smoothstep(1.12-frost*.62,1.18-frost*.25,e+(n-.5)*.55);c=mix(c,vec3(.80,.90,1.02)*(.75+.5*n),k*.82*min(1.,frost*7.));}
  c=mix(c,fadeC,fade);c+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)/200.;o=vec4(c,1.);}`,{t:u(),b:u(),ry:u(),px:u(new T.Vector2),sun:u(new T.Vector2),uFogSun:G.uFogSun,uNight:G.uNight,uGold:G.uGold,uBlk:G.uBlk,uTime:G.uTime,bl:u(1),rays:u(1),vig:u(.55),fade:u(0),fadeC:u(new T.Vector3(1,1,1)),sat:u(1),asp:u(1),flare:u(0),hurt:u(0),frost:u(0),speed:u(0)});
  }
  size(w,h){this.w=w;this.h=h;for(const k of['A','E','ray'])this[k]?.dispose();this.B?.forEach(x=>x.dispose());

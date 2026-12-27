@@ -100,7 +100,7 @@ export class Land{
   m.transparent=true;m.fragmentShader=m.fragmentShader.replace('o0=vec4(c,1.);o1=vec4(N*.5+.5,edge);','o0=vec4(c,al);o1=vec4(.5,1.,.5,0.);');
   this.sea=new T.Mesh(w,m);this.sea.frustumCulled=false;this.sea.receiveShadow=true;this.sea.renderOrder=5;this.scene.add(this.sea)}
  density(k){this.grass.forEach(g=>g.geometry.instanceCount=g.geometry.full*k|0);this.flowers.geometry.instanceCount=this.flowers.geometry.full*k|0}
- update(cam,fr){const c=cam.position;for(const m of this.chunks){if(!(m.visible=fr.intersectsBox(m.box)))continue;const d=m.box.distanceToPoint(c);m.geometry=this.geo[d<50?0:d<190?1:d<480?2:3]}}
+ update(cam,fr){const c=cam.position;for(const m of this.chunks){if(!(m.visible=!this.off&&fr.intersectsBox(m.box)))continue;const d=m.box.distanceToPoint(c);m.geometry=this.geo[d<50?0:d<190?1:d<480?2:3]}}
 }
 // Petals / leaves / snow / fireflies drifting around the camera, plus anime wind streaks
 export class Air{

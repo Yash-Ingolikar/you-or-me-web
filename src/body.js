@@ -205,6 +205,14 @@ export class Human{
  idle(t,o={}){const s=Math.sin(t*1.7);const kn=this.o.kimono;this.set({hy:-.006+s*.004,sx:.02+s*.012,cx:-.02+s*.012,Lo:.17+s*.015,Ro:.17+s*.015,Lf:.02,Rf:.02,Lb:.28,Rb:.28,lo:kn?-.03:.07,ro:kn?-.03:.07,lf:.03,rf:-.03,ny:Math.sin(t*.37)*.25*(o.look??1),nx:Math.sin(t*.53)*.05,...o})}
 }
 const PI_=Math.PI;
+// his helmet: one smooth shell, a slit of light that wraps around it, two pipes at the jaw and a violet crest
+const helm=(b,w)=>{const L=(r,o)=>b.loft(r.map(r=>({p:[r[3]||0,r[0],r[4]??0],a:r[1],b:r[2],t:[0,1,0],...(o.a?{a0:o.a,a1:Math.PI-o.a}:{})})),{seg:o.s||30,c:o.c,k:o.k??1.2,w});
+ L([[-.035,.070,.078,0,.004],[-.015,.104,.112,0,.006],[.03,.126,.140,0,.006],[.09,.139,.153],[.15,.145,.160,0,-.004],[.20,.140,.156,0,-.008],[.245,.120,.136,0,-.012],[.278,.082,.096,0,-.016],[.296,.036,.044,0,-.018],[.300,.004,.004,0,-.018]],{c:0x171a24});
+ L([[.070,.146,.163],[.076,.151,.169],[.164,.156,.174,0,-.003],[.170,.150,.168,0,-.004]],{c:0x0b0d13,a:.10,s:22});
+ L([[.104,.150,.170,0,.002],[.108,.158,.177,0,.001],[.128,.159,.178],[.132,.151,.171]],{c:[.34,1.7,.74],k:3,a:.22,s:22});for(const y of[.085,.150])L([[y,.150,.170],[y+.002,.156,.1745],[y+.005,.150,.170]],{c:[.14,.62,.32],k:3,a:.42,s:18});
+ L([[-.030,.090,.118,0,.010],[.0,.112,.140,0,.010],[.050,.132,.158,0,.006],[.054,.120,.146,0,.006]],{c:0x2b3040,a:.55,s:16});for(let i=-2;i<=2;i++)L([[-.012,.004,.004,i*.020,.150-Math.abs(i)*.006],[.036,.004,.004,i*.024,.163-Math.abs(i)*.007]],{c:[.20,1.0,.45],k:3,s:5});
+ for(const s of[-1,1]){L([[.06,.018,.030,s*.140,-.03],[.075,.026,.044,s*.146,-.03],[.150,.026,.044,s*.150,-.03],[.165,.016,.028,s*.146,-.03]],{c:0x3a3f52,s:12});L([[.090,.010,.016,s*.172,-.03],[.135,.010,.016,s*.174,-.03]],{c:[.62,.26,1.15],k:3,s:8})}
+ b.loft([[.10,.166],[.03,.210],[-.05,.196],[-.11,.140],[-.14,.09]].map(r=>({p:[0,r[1]+.080-(r[0]<-.05?.02:0),r[0]],a:.012,b:.030,t:[0,0,-1]})),{seg:8,c:0x6a3a9a,k:1.2,w})};
 function hatGeo(o){const b=new Body;const w=[[0,1]],c=C(o.hatC??0xf4efe4),dk=mix3(c,[.03,.02,.08],.3);
  if(o.hat=='band')b.loft([[.150,.123,.135],[.152,.130,.142],[.182,.131,.143],[.185,.123,.135]].map(r=>({p:[0,r[0],-.006],a:r[1],b:r[2],t:[0,1,0]})),{seg:26,c,w});
  if(o.hat=='hood'){b.loft([[-.02,.120,.118,-.035],[.05,.142,.142,-.026],[.13,.154,.160,-.016],[.20,.150,.158,-.014],[.26,.118,.126,-.018],[.30,.066,.072,-.024],[.318,.004,.004,-.03]].map(r=>({p:[0,r[0],r[3]],a:r[1],b:r[2],t:[0,1,0],...(r[0]<.24?{a0:Math.PI*.82-.18*ss(.2,.0,r[0]),a1:Math.PI*2.18+.18*ss(.2,.0,r[0])}:{a0:Math.PI*.5,a1:Math.PI*2.5})})),{seg:28,c,w});b.loft([...Array(17)].map((_,i)=>{const A=lerp(-.62,Math.PI+.62,i/16);return{p:[Math.cos(A)*.148,.135+Math.sin(A)*.130,.070-.02*Math.sin(A)],a:.015,b:.015}}),{seg:7,up:[0,0,1],c:dk,w})}
@@ -212,7 +220,7 @@ function hatGeo(o){const b=new Body;const w=[[0,1]],c=C(o.hatC??0xf4efe4),dk=mix
  if(o.hat=='cap'){b.loft([[.165,.128,.140],[.21,.126,.138],[.26,.100,.110],[.292,.05,.056],[.300,.004,.004]].map(r=>({p:[0,r[0],-.006],a:r[1],b:r[2],t:[0,1,0]})),{seg:24,c,w});b.loft([[.10,.10,.012,.186],[.165,.092,.010,.180],[.215,.062,.008,.168],[.232,.02,.006,.160]].map(r=>({p:[0,r[3],r[0]],a:r[1],b:r[2],t:[0,0,1]})),{seg:14,up:[0,1,0],c:dk,w})}
  if(o.hat=='sun'){b.loft([[.178,.27,.27],[.183,.272,.272],[.205,.16,.17],[.26,.120,.128],[.30,.07,.075],[.312,.004,.004]].map(r=>({p:[0,r[0],-.006],a:r[1],b:r[2],t:[0,1,0]})),{seg:24,c,w});b.loft([[.177,.268,.268],[.20,.125,.135]].map(r=>({p:[0,r[0],-.006],a:r[1],b:r[2],t:[0,1,0]})),{seg:24,c:dk,w});b.loft([[.205,.152,.162],[.232,.140,.150]].map(r=>({p:[0,r[0],-.006],a:r[1],b:r[2],t:[0,1,0]})),{seg:24,c:C(o.hatB??0x7a2a22),w})}
  if(o.jhumka)for(const s of[-1,1]){b.ball([s*.124,.060,.004],.008,0xe2b04a,w,{n:4,seg:6,k:1.2});b.loft([[.050,.004],[.040,.013],[.026,.017],[.024,.004]].map(r=>({p:[s*.126,r[0],.004],a:r[1],b:r[1],t:[0,1,0]})),{seg:8,c:0xe2b04a,k:1.2,w})}
- if(o.visor){b.loft([[-.01,.118,.122],[.06,.138,.146],[.14,.146,.156],[.21,.138,.148],[.27,.100,.108],[.302,.004,.004]].map(r=>({p:[0,r[0],-.002],a:r[1],b:r[2],t:[0,1,0]})),{seg:26,c:0x14161c,k:1.2,w});b.loft([[.055,.118,.145],[.10,.130,.158],[.16,.132,.162],[.205,.120,.150]].map(r=>({p:[0,r[0],.004],a:r[1],b:r[2],t:[0,1,0],a0:.34,a1:Math.PI-.34})),{seg:18,c:[.30,1.5,.60],k:3,w})}
+ if(o.helm)helm(b,w);else if(o.visor){b.loft([[-.01,.118,.122],[.06,.138,.146],[.14,.146,.156],[.21,.138,.148],[.27,.100,.108],[.302,.004,.004]].map(r=>({p:[0,r[0],-.002],a:r[1],b:r[2],t:[0,1,0]})),{seg:26,c:0x14161c,k:1.2,w});b.loft([[.055,.118,.145],[.10,.130,.158],[.16,.132,.162],[.205,.120,.150]].map(r=>({p:[0,r[0],.004],a:r[1],b:r[2],t:[0,1,0],a0:.34,a1:Math.PI-.34})),{seg:18,c:[.30,1.5,.60],k:3,w})}
  return b.geo({rigid:1})}
 // verlet rope drawn as a flattened tube (scarf, ponytail, whiskers)
 export const LGl=o=>o.legs=='lungi';
@@ -235,7 +243,7 @@ export const ANA={fem:1,sh:.94,scale:1.045,head:1.0,skin:0xd69a74,hair:0x7a1f38,
 // the same two people, dressed for minus fifteen
 export const ASH_S={...ASH,top:0xe9e2d4,jacket:0xd9652b,puff2:0x2f4a6a,puff:1,zip:1,hood:1,jLen:.85,pants:0x2f3548,shoes:0x6a4630,sole:0x2a2228,hat:'beanie',hatC:0x2f6f7c,glove:0x2a2c38,watch:0};
 export const ANA_S={...ANA,kurta:0,top:0xf2e6d2,jacket:0xf3e4c6,puff2:0x2f8a80,puff:1,zip:1,hood:1,jLen:.82,sleeve:'long',pants:0x4a2f4a,legs:'jeans',shoes:0xb8432f,sole:0xf0e6d6,hat:'beanie',hatC:0xf0b440,glove:0xb8342f,bangles:0};
-export const KYLIAN={sh:1.24,scale:1.22,head:.98,male:1,skin:0x2a2a33,hair:0x101014,style:'bald',visor:1,top:0x1a1d26,trim:0x2f9a5a,jacket:0x1c1a28,zip:1,jLen:.62,pants:0x15161e,legs:'plain',belt:0x6a3a9a,shoes:0x101014,sole:0x1a1d26,plain:1,line:.0034};
+export const KYLIAN={sh:1.24,scale:1.22,head:.98,male:1,skin:0x2a2a33,hair:0x101014,style:'bald',visor:1,helm:1,top:0x1a1d26,trim:0x2f9a5a,jacket:0x1c1a28,zip:1,jLen:.62,pants:0x15161e,legs:'plain',belt:0x6a3a9a,shoes:0x101014,sole:0x1a1d26,plain:1,line:.0034};
 export const CHAI={sh:1.08,scale:1.06,head:1,male:1,skin:0xb87a52,hair:0xd9d4cc,brow:0xcfc9c0,style:'short',eye:0x5a3a24,top:0xe9dcc0,sleeve:'half',pants:0x5c6f7a,legs:'lungi',belly:1.25,shoes:0x6a4630,plain:1,trim:0xd9c9a4,seed:4};
 export const LOOKS={}; for(const[k,v]of Object.entries({
  snatch:{sh:1.05,scale:1.05,male:1,skin:0xb98058,hair:0x1c1820,style:'short',top:0x3a3f4c,jacket:0x4a4f3a,zip:1,hood:1,hat:'hood',hatC:0x4a4f3a,mask:0xb8432f,pants:0x2f3240,legs:'plain',shoes:0xd2602f,eye:0x5a3a24,brow:0x1c1820,lite:1},
@@ -261,5 +269,5 @@ export const LOOKS={}; for(const[k,v]of Object.entries({
  lama:{sh:1.02,scale:1.02,male:1,skin:0xb07a52,hair:0xcfcac4,brow:0xd9d4cc,style:'bald',eye:0x3a2416,top:0xd98a2a,trim:0x8a2a24,kurta:1,long:.62,sleeve:'long',pants:0x8a2a24,legs:'plain',shoes:0x5a3222,scarf:0x8a2a24,scarfTip:0xd98a2a,seed:11},
  boatman:{sh:1.04,scale:1.0,male:1,skin:0xc08a62,hair:0xe6e2dc,brow:0xe0dbd4,style:'short',eye:0x5a6a50,top:0x7a5a40,trim:0x5a4030,kurta:1,long:.52,sleeve:'long',pants:0x4a4a52,legs:'plain',shoes:0x3a2a22,hat:'beanie',hatC:0xe9dcc0,lite:1,seed:12},
  meera:{fem:1,sh:.93,scale:1.03,skin:0xbcd6e6,hair:0xeef4fa,tip:0xffffff,brow:0xcfe0ec,eye:0x59c8e8,eye2:0xd6f6ff,lash:0x7f98b0,style:'long',side:.02,top:0xf4f8fc,trim:0x9fd8ee,hem:0x7fc4e0,kurta:1,long:.56,sleeve:'long',pants:0xdfeaf4,shoes:0xcfe0ec,scarf:0xe6f2fa,scarfTip:0x8fd8f0,seed:21,line:.0030},
- kyl:{sh:1.22,scale:1.14,male:1,skin:0x2a2e3a,hair:0x15161c,style:'bald',visor:1,top:0x1f2430,trim:0x46ff8c,jacket:0x262c3a,zip:1,jLen:.9,pants:0x1a1e28,legs:'plain',belt:0x6a3a9a,shoes:0x12141a,glove:0x3a2a5a,seed:31}
+ kyl:{sh:1.22,scale:1.14,male:1,skin:0x2a2e3a,hair:0x15161c,style:'bald',visor:1,helm:1,top:0x1f2430,trim:0x46ff8c,jacket:0x262c3a,zip:1,jLen:.9,pants:0x1a1e28,legs:'plain',belt:0x6a3a9a,shoes:0x12141a,glove:0x3a2a5a,seed:31}
 }))LOOKS[k]={...v,key:k};
