@@ -20,7 +20,7 @@ export const Moves={
   if(bs<.986){const h=W.phys.ray(c.x,c.y,c.z,q.x,q.y,q.z,REACH+8);if(h&&h.o.y1<p.y+48&&h.o.y1>p.y+1.6&&!h.o.no){const x=h.x-h.nx*.7,z=h.z-h.nz*.7,g=Math.hypot(x-p.x,h.o.y1-p.y,z-p.z);if(g<REACH&&g>4.5&&Math.abs(W.phys.ground(x,z,h.o.y1,.2)-h.o.y1)<.3&&W.phys.clear({x:p.x,y:p.y+1.4,z:p.z},{x:h.x+h.nx*.4,y:h.o.y1+.3,z:h.z+h.nz*.4}))b={x,y:h.o.y1,z,k:3}}}
   return b},
  // ---- keys
- thread(){// F
+ thread(){if(this.W.apart)return;// F
   const W=this.W;if(!W.can('zip')||this.frozen||W.state!='play'||['bond','down','hurt','fin','ctr','zip'].includes(this.st))return;
   const f=W.foes.alert&&(this.lock||this.near(26,this.cyaw,.6));if(f&&f.kind!='balloon'&&!f.K.boss&&Math.hypot(f.x-this.p.x,f.z-this.p.z)>3.4){this.act('zip',{x:f.x,y:+(f.y+.2).toFixed(1),z:f.z,k:2,f:f.id});return}
   const t=this.aim_||this.aimAt();if(!t){if(this.ctl=='me')W.ui.pop('Nothing to hold on to');return}this.act('zip',{x:+t.x.toFixed(2),y:+t.y.toFixed(2),z:+t.z.toFixed(2),k:t.k})},
@@ -46,7 +46,7 @@ export const Moves={
  tag(){const W=this.W,f=this.near(26,this.cyaw,.35);if(!f||!f.quiet||f.K.air)return false;this.act('tag',{f:f.id});return true},
  on_tag({f}){const W=this.W,q=W.foes.get(f);if(!q)return;q.mk=40;W.au.fx('mark',this.ctl=='me'?1:.5);const o=this==W.me?W.mate:W.me;if(o.ctl=='bot'){W.bot.tk=q;W.bot.tkT=0}},
  // G: a coin, thrown to make someone look the other way
- toss(){const W=this.W;if(!W.can('crouch')||this.frozen||W.state!='play'||!['move','perch'].includes(this.st)||this.toC>0)return;this.toC=1.2;const c=W.cam.position,q=V();W.cam.getWorldDirection(q);const p=this.p,o={x:p.x,y:p.y+1.5,z:p.z},h=W.phys.ray(c.x,c.y,c.z,q.x,q.y,q.z,26);let x=c.x+q.x*18,z=c.z+q.z*18;if(h){x=h.x+h.nx*.4;z=h.z+h.nz*.4}const y=W.phys.ground(x,z,(h?h.y:p.y)+.3);this.act('toss',{x:+x.toFixed(1),y:+y.toFixed(1),z:+z.toFixed(1)})},
+ toss(){const W=this.W;if(W.apart||!W.can('crouch')||this.frozen||W.state!='play'||!['move','perch'].includes(this.st)||this.toC>0)return;this.toC=1.2;const c=W.cam.position,q=V();W.cam.getWorldDirection(q);const p=this.p,o={x:p.x,y:p.y+1.5,z:p.z},h=W.phys.ray(c.x,c.y,c.z,q.x,q.y,q.z,26);let x=c.x+q.x*18,z=c.z+q.z*18;if(h){x=h.x+h.nx*.4;z=h.z+h.nz*.4}const y=W.phys.ground(x,z,(h?h.y:p.y)+.3);this.act('toss',{x:+x.toFixed(1),y:+y.toFixed(1),z:+z.toFixed(1)})},
  on_toss({x,y,z}){const W=this.W,p=this.p,a=V(p.x,p.y+1.5,p.z);W.au.fx('dot',.5);this.yaw=Math.atan2(x-p.x,z-p.z);W.anim(.55,k=>{W.fx.p(4,lerp(a.x,x,k),lerp(a.y,y+.1,k)+Math.sin(k*PI)*1.6,lerp(a.z,z,k),0,0,0,.22,.12,[1.7,1.3,.5])}).then(()=>{W.au.fx('clink');W.fx.ring(V(x,y,z),5,.7,[1.2,1.1,.7]);W.foes.noise(x,y,z)})},
  takedown(q=this.prey()){if(!q)return false;const f=q.f;this.W.hit(f,{n:0,x:this.p.x,z:this.p.z,hold:1.4,r:this.role});this.act('fin',{f:f.id,y:+Math.atan2(f.x-this.p.x,f.z-this.p.z).toFixed(2),k:q.k=='fin'?0:q.k=='take'?1:2,v:Math.random()*2|0});this.W.onTake?.(this,f,q.k);return true},
  on_fin({f,y,k,v}){this.st='fin';this.t=0;this.did=false;this.fid=f;this.fk=k;this.vr=v;this.yaw=y;this.inv=1.2;this.cr=false;this.guard=false;this.from=this.p.clone();this.drawn=4;this.W.au.fx(k==2?'sail':'jump',.5)},
