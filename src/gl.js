@@ -23,7 +23,7 @@ vec3 fogged(vec3 c,vec3 w){vec3 v=w-cameraPosition;float d=length(v);v/=d;float 
 vec3 inkCol(vec3 c,vec3 w,vec3 N,float glowK){float gl,fr;float h=blightAt(w.xz,gl,fr);if(h>.004){float l=dot(c,vec3(.34,.52,.14));float dist=distance(w,cameraPosition);
  vec2 q=abs(N.y)>.62?w.xz:vec2(w.x*abs(N.z)+w.z*abs(N.x),w.y*1.2);float lod=clamp(floor(log2(max(dist,3.)/5.)),0.,6.);float fq=26./exp2(lod);float wob=nz(w.xz*.05+w.y*.03).r*7.;
  float h1=sin((q.x+q.y)*fq+wob),h2=sin((q.x-q.y*.9)*fq*1.07-wob);float fade=smoothstep(130.,50.,dist);
- float t=(smoothstep(.10,.16,l)*.24+smoothstep(.30,.36,l)*.27+smoothstep(.55,.63,l)*.33)*.35+smoothstep(.02,.85,l)*.55;vec3 k=mix(vec3(.055,.04,.10),vec3(.80,.78,.88),t+.03);
+ float t=(smoothstep(.10,.16,l)*.24+smoothstep(.30,.36,l)*.27+smoothstep(.55,.63,l)*.33)*.35+smoothstep(.02,.85,l)*.55;vec3 k=mix(vec3(.055,.04,.10),vec3(.80,.78,.88),t+.07);
  k*=1.-.26*fade*smoothstep(.1,.55,h1)*smoothstep(.46,.34,l);k*=1.-.34*fade*smoothstep(.15,.6,h2)*smoothstep(.24,.14,l);
  vec2 vq=w.xz*.018+w.y*.02+(nz(w.xz*.021).ra-.5)*.10+(nz(w.xz*.11).ra-.5)*.018;float v=nz(vq).g;float vein=smoothstep(.040,.012,v)*glowK*smoothstep(.2,.8,N.y)*smoothstep(.47,.60,nz(w.xz*.0071+.31).r);k=mix(k,vec3(.30,1.25,.55)*(.75+.35*sin(uTime*1.7+w.x*.3+w.z*.2)),vein*smoothstep(110.,20.,dist));
  c=mix(c,k,h);}c+=fr*vec3(.35,1.25,.55)*.8+gl*vec3(1.35,.82,.40);return c;}
@@ -42,7 +42,7 @@ vec3 toon(vec3 base,vec3 N,vec3 w,float sh,float rim,float spec,float soft){
  vec3 li=base*uSunCol*(.94+.14*smoothstep(.2,1.,nl));
  vec3 c=mix(sd,li,lit);
  // inside the office: pools of ceiling light, not the sky
- if(uRoom.x>0.&&w.y>33.9&&w.y<43.&&w.x>-30.1&&w.x<34.1&&w.z>-204.1&&w.z<-147.9){vec2 ce=floor(w.xz/8.),q=w.xz-(ce+.5)*8.;float on=step(.5,mod(ce.x+ce.y*2.,3.));float p=on*smoothstep(6.2,.6,length(q*vec2(.8,1.)))*uRoom.y;vec3 L=normalize(vec3(-q.x,42.5-w.y,-q.y));float k=.35+.65*smoothstep(-.1,.6,dot(N,L));c=base*(mix(vec3(.20,.25,.36),vec3(.34,.36,.42),N.y*.5+.5)*uRoom.x+vec3(1.02,.93,.78)*p*k);lit=0.;s=0.;}
+ if(uRoom.x>0.&&w.y>33.9&&w.y<43.&&w.x>-30.1&&w.x<34.1&&w.z>-204.1&&w.z<-147.9){float p=0.;vec2 c0=floor(w.xz/8.-.5);for(int i=0;i<4;i++){vec2 ce=c0+vec2(i&1,i>>1),q=w.xz-(ce+.5)*8.;if(mod(ce.x+ce.y*2.,3.)<.5)continue;vec3 L=normalize(vec3(-q.x,42.6-w.y,-q.y));p+=smoothstep(7.2,.4,length(q*vec2(.85,1.)))*(.34+.66*smoothstep(-.1,.6,dot(N,L)));}p=min(p,1.25)*uRoom.y*mix(.58,1.,abs(N.y));c=base*(mix(vec3(.26,.29,.37),vec3(.42,.43,.46),N.y*.5+.5)*uRoom.x+vec3(1.02,.93,.78)*p);lit=0.;s=0.;}
  float edgeBand=lit*(1.-lit)*4.;c+=base*vec3(.22,.03,-.02)*edgeBand*(1.-uNight)*.38;
  float f=1.-max(dot(N,V),0.);float back=.5+.5*smoothstep(.2,-.6,dot(-V,-uSunDir));
  c+=smoothstep(.60,.72,f)*rim*mix(uMid*.16,uSunCol*.30,max(lit,back*s*.6))*(base*.7+.3);

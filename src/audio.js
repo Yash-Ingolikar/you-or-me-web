@@ -19,6 +19,7 @@ export class Audio_{
  noise(t,l,v,f0,f1,q=1,ty='bandpass',at=.005){const c=this.c,s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=this.nb;f.type=ty;f.Q.value=q;f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+l);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+at);g.gain.exponentialRampToValueAtTime(.0005,t+l);s.connect(f).connect(g).connect(this.sfx);s.start(t,Math.random()*2);s.stop(t+l+.02)}
  fx(n,o=1){if(!this.on||this.c.state!='running')return;const t=this.c.currentTime+.001,R=Math.random,T=(m,l,v,ty,q)=>this.tone(m,t+(q?.d||0),l,v*o,ty,q),Z=(d,l,v,...r)=>this.noise(t+d,l,v*o,...r);
   switch(n){
+   case'alarm':for(let i=0;i<4;i++){T(0,.38,.16,'square',{hz:620,to:760,lp:1800,hold:.3,rel:.05,d:i*.8});T(0,.34,.14,'square',{hz:470,to:560,lp:1600,hold:.26,rel:.05,d:i*.8+.4})}break;
    case'step':Z(0,.07,.09,900+R()*500,300,1,'lowpass');break;case'jump':Z(0,.2,.14,500,1500,1.2);break;case'land':Z(0,.13,.26,500,130,.8,'lowpass');break;case'dodge':Z(0,.26,.32,2600,500,1);break;
    case'swing':Z(0,.20,.36,700+R()*300,2600,1.4);break;case'big':Z(0,.36,.5,500,3200,1.2);T(0,.2,.14,'sine',{hz:150,to:55});break;
    case'bat':T(0,.09,.5,'triangle',{hz:420+R()*80,to:210,hold:.01,rel:.03});Z(0,.07,.5,2400,900,1.2);T(0,.16,.35,'sine',{hz:150,to:60});break;

@@ -35,7 +35,7 @@ export class Foes{
   if(st=='roots'){W.au.fx('roar',.5);f.pts=[];const n=6;for(let i=0;i<n;i++)f.pts.push({x:f.x+sx*(2.6+i*2.3),z:f.z+sz*(2.6+i*2.3),t:.75+i*.16});if(f.phase>1)for(const s of[-.6,.6])for(let i=0;i<n;i++)f.pts.push({x:f.x+Math.sin(f.yaw+s)*(2.6+i*2.3),z:f.z+Math.cos(f.yaw+s)*(2.6+i*2.3),t:.85+i*.16});for(const p of f.pts)W.fx.ring(V(p.x,y,p.z),1.7,p.t,[1.5,.35,.25],{warn:1})}
   if(st=='roll'){W.au.fx('roar');f.m.ro.visible=true;W.lane(f.x,f.z,f.yaw,34,2.9,1.15)}
   if(st=='crash'){W.au.fx('crash');W.quake(f.x,f.z,1);W.fx.puff(V(f.x,f.y,f.z),18,7,.8);W.ui.pop('He is stunned. Hit him now!')}
-  if(st=='seed'){W.au.fx('roar',.8)}if(st=='kneel'){W.au.fx('roar',.6);W.fx.ring(V(f.x,f.y,f.z),7,.8,[.4,1.5,.7]);f.m.ro.visible=false}
+  if(st=='seed'){W.au.fx('roar',.8)}if(st=='kneel'){W.au.fx('roar',.6);W.fx.ring(V(f.x,f.y,f.z),7,.8,[.4,1.5,.7]);if(f.m.ro)f.m.ro.visible=false}
   if(st=='zap'){W.fx.ring(V(f.ax,W.phys.ground(f.ax,f.az,f.y)+.05,f.az),1.9,.75,[1.5,.35,.25],{warn:1});W.au.fx('charge',.6)}if(st=='sus'){W.au.fx('sus',.7)}if(st=='alert'){f.quiet=0;f.det=1;W.au.fx('alert');W.ui.num(f.x,f.y+f.h+.5,f.z,'!',1)}if(f.kind=='manager')this.mEnter(f,st,o);
   if(st=='flee'){f.loot=1}}
  hit(f,o){ // auth only
@@ -63,6 +63,7 @@ export class Foes{
   for(const f of this.l){const m=f.m;f.t+=dt;f.fl-=dt;m.flash(f.fl>0?.7:0);if(f.mk>0)f.mk-=dt;
    if(f.dead){if(f.kind=='balloon'){f.gone=1;continue}const k=Math.min(1,f.t/1.1);m.dis(clamp((k-.25)/.75));if(hum(f.kind)){m.k=9;m.set({hx:.3,sx:.6,cx:.4,nx:.6,hy:-.44,lf:1.35,lk:2.1,rf:.15,rk:1.65,Lf:.4,Rf:.4,Lb:.5,Rb:.5});f.y=damp(f.y,W.phys.ground(f.x,f.z,f.y+.3),9,dt);m.g.position.set(f.x,f.y,f.z);m.update(dt,0)}else m.g.scale.y=Math.max(.2,1.12-k*.7);if(!f.human&&R()<dt*30)W.fx.p(1,f.x+(R()-.5)*.6,f.y+R()*f.h*.7,f.z+(R()-.5)*.6,0,1.5+R()*2,0,.16,.7,[.10,.06,.18],{g:1});if(k>=1)f.gone=1;continue}
    const h=this.pick(f);if(!f.calm&&!f.quiet&&f.st!='intro')this.alert=true;if(f.kind=='manager'){this.manager(f,h,dt,live&&!!h);continue}
+   {const q=W.pen;if(q&&W.auth&&!f.K.air){const e=q.L(0,0),c=Math.cos(q.ry),s=Math.sin(q.ry),dx=f.x-e.x,dz=f.z-e.z,lx=dx*c-dz*s,lz=dx*s+dz*c,a=clamp(lx,1-q.w/2,q.w/2-1),b=clamp(lz,1-q.d/2,q.d/2-2.6);if(a!=lx||b!=lz){const g=q.L(a,b);f.x=g.x;f.z=g.z}if(f.y<q.top-1.2){f.x=e.x;f.z=e.z;f.y=q.top+.2}}}
    if(f.K.boss){this.gardener(f,h,dt,live&&!!h);continue}
    const dx=h?h.p.x-f.x:0,dz=h?h.p.z-f.z:1,d=Math.hypot(dx,dz)||1e-3,a=Math.atan2(dx,dz);let mv=0,my=f.yaw;f.root-=dt;const A=W.auth&&live&&h;f.cool-=dt;f.c2-=dt;const K=f.K;
    if(f.st=='rise'){const k=Math.min(1,f.t/.6);if(f.t>.65)f.st='idle';if(A)f.yaw=a;f.hy=f.human?0:-(1-k)*1.4}else f.hy=0;
