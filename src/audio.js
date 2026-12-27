@@ -1,9 +1,9 @@
-// Sound effects are synthesised here. Music is only the tracks picked for the game (public/music, all CC0).
+// Sound effects are synthesised here, and the score (music.js) is mixed in.
+import{Score,SONGS,NAMES}from'./music.js';
 const N=m=>440*Math.pow(2,(m-69)/12);
-export const TRACKS={menu:'meadow_thoughts',park:'the_field_of_dreams',fight:'zombies_march',camp:'next_to_you',camp2:'first_light_particles',over:'no_hope'};
 export class Audio_{
- constructor(){this.vol={m:.55,s:.8};this.on=false;this.want='';this.tr={};this.duck=1}
- start(){if(this.on){this.c.resume();return}const A=window.AudioContext||window.webkitAudioContext;if(!A)return;try{this.c=new A}catch(e){return}this.on=true;const c=this.c;this.out=c.createDynamicsCompressor();this.out.threshold.value=-14;this.out.connect(c.destination);this.sfx=c.createGain();
+ constructor(){this.vol={m:.55,s:.8};this.on=false;this.over='';this.duck=1}
+ start(){if(this.on){this.c.resume();return}const A=window.AudioContext||window.webkitAudioContext;if(!A)return;try{this.c=new A}catch(e){return}this.on=true;const c=this.c;this.out=c.createDynamicsCompressor();this.out.threshold.value=-14;this.out.connect(c.destination);this.sfx=c.createGain();this.mg=c.createGain();this.mg.gain.value=0;this.mg.connect(this.out);this.sc=new Score(c,this.mg);
   const len=c.sampleRate*2.2|0,ir=c.createBuffer(2,len,c.sampleRate);for(let k=0;k<2;k++){const d=ir.getChannelData(k);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3)}const rv=c.createConvolver();rv.buffer=ir;const rg=c.createGain();rg.gain.value=.3;rv.connect(rg).connect(this.out);this.sfx.connect(this.out);const rs=c.createGain();rs.gain.value=.3;this.sfx.connect(rs).connect(rv);
   const nl=c.sampleRate*3,nb=this.nb=c.createBuffer(1,nl,c.sampleRate),d=nb.getChannelData(0);for(let i=0;i<nl;i++)d[i]=Math.random()*2-1;
   const w=c.createBufferSource();w.buffer=nb;w.loop=true;const f=this.wf=c.createBiquadFilter();f.type='bandpass';f.frequency.value=420;f.Q.value=.8;const g=this.wg=c.createGain();g.gain.value=0;w.connect(f).connect(g).connect(this.sfx);w.start();
@@ -11,10 +11,10 @@ export class Audio_{
   const h=this.hg=c.createGain();h.gain.value=0;const lp=c.createBiquadFilter();lp.frequency.value=300;for(const[z,v]of[[49,.5],[49.7,.5],[73.6,.25],[98.4,.12]]){const o=c.createOscillator(),q=c.createGain();o.type='sawtooth';o.frequency.value=z;q.gain.value=v;o.connect(q).connect(lp);o.start()}lp.connect(h).connect(this.sfx);this.levels()}
  levels(){if(this.on)this.sfx.gain.value=this.vol.s}
  wind(v,hz,bl=0){if(!this.on)return;const t=this.c.currentTime;this.wg.gain.setTargetAtTime(v,t,.25);this.wf.frequency.setTargetAtTime(hz,t,.25);this.hg.gain.setTargetAtTime(bl*.05,t,.8)}
- // --- music: one element per track, crossfaded
- music(n){this.want=n||''}
- track(n){let a=this.tr[n];if(!a){a=this.tr[n]=new Audio;a.src=window.YOM_MUSIC?.[TRACKS[n]]||`music/${TRACKS[n]}.mp3`;a.loop=true;a.volume=0;a.v=0;a.onerror=()=>{a.bad=true}}return a}
- update(dt){if(!this.on)return;if(this.want)this.track(this.want);for(const k in this.tr){const a=this.tr[k];if(a.bad)continue;const g=k==this.want?1:0;a.v+=Math.max(-dt/1.8,Math.min(dt/1.8,g-a.v));a.volume=Math.max(0,Math.min(1,a.v*this.vol.m*this.duck));if(g&&a.paused&&!a.wait){a.wait=true;a.play().catch(()=>{}).finally(()=>setTimeout(()=>a.wait=false,800))}if(!g&&a.v<=0&&!a.paused)a.pause()}}
+ // --- music: the game says which piece fits; a film or a scene can ask for one by name
+ music(n){this.over=n||''}
+ get now(){return NAMES[this.sc?.cue]||''}
+ update(dt,auto='',I=0,x={}){if(!this.on)return;const q=this.sc,w=this.over||auto;if(this.c.state=='running'&&w!=q.cue&&SONGS[w])q.play(w,/fight|boss|manager/.test(w)?.5:/fight|boss|manager/.test(q.cue)?2.6:1.6);q.I+=(I-q.I)*Math.min(1,dt*(I>q.I?2.2:.5));for(const k in x)q.x[k]=(q.x[k]||0)+(x[k]-(q.x[k]||0))*Math.min(1,dt*1.6);this.mg.gain.setTargetAtTime(this.vol.m*1.25*this.duck,this.c.currentTime,.2);q.tick()}
  tone(m,t,l,v,ty='sine',o={}){const c=this.c,s=c.createOscillator(),g=c.createGain();s.type=ty;const f=o.hz||N(m);s.frequency.setValueAtTime(f,t);if(o.to)s.frequency.exponentialRampToValueAtTime(o.to,t+l);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+(o.at||.008));g.gain.setTargetAtTime(0,t+(o.hold??l*.5),o.rel||l*.25);let n=g;if(o.lp){const q=c.createBiquadFilter();q.frequency.value=o.lp;g.connect(q);n=q}s.connect(g);n.connect(this.sfx);s.start(t);s.stop(t+l+(o.rel||l*.25)*4)}
  noise(t,l,v,f0,f1,q=1,ty='bandpass',at=.005){const c=this.c,s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=this.nb;f.type=ty;f.Q.value=q;f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+l);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+at);g.gain.exponentialRampToValueAtTime(.0005,t+l);s.connect(f).connect(g).connect(this.sfx);s.start(t,Math.random()*2);s.stop(t+l+.02)}
  fx(n,o=1){if(!this.on||this.c.state!='running')return;const t=this.c.currentTime+.001,R=Math.random,T=(m,l,v,ty,q)=>this.tone(m,t+(q?.d||0),l,v*o,ty,q),Z=(d,l,v,...r)=>this.noise(t+d,l,v*o,...r);

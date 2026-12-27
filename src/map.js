@@ -35,7 +35,7 @@ export function genMap(){
  PATHD.fill(99);
  for(const p of PATHS)for(let s=0;s<p.length-1;s++){const[ax,az]=p[s],[bx,bz]=p[s+1];const x0=Math.min(ax,bx)-8,x1=Math.max(ax,bx)+8,z0=Math.min(az,bz)-8,z1=Math.max(az,bz)+8;
   for(let j=Math.max(0,Math.floor((z0+HALF)/TX));j<=Math.min(N-1,(z1+HALF)/TX);j++)for(let i=Math.max(0,Math.floor((x0+HALF)/TX));i<=Math.min(N-1,(x1+HALF)/TX);i++){const d=segDist((i+.5)*TX-HALF,(j+.5)*TX-HALF,[p[s],p[s+1]]);const k=j*N+i;if(d<PATHD[k])PATHD[k]=d}}
- const G=[hex(0x7fae3a),hex(0x4f9238),hex(0xb4bf49),hex(0x3b7a42)],EARTH=hex(0xc4613a),EARTH2=hex(0xa84a30),PAVE=hex(0xd9b79a),SAND=hex(0xc79a6a),BED=hex(0x5d7f63),PINK=hex(0xef9fc0),LITTER=hex(0xb99a52);
+ const G=[hex(0x7a9a44),hex(0x527f3a),hex(0xa8ab54),hex(0x3f6b3e)],EARTH=hex(0xb4694a),EARTH2=hex(0x97523c),PAVE=hex(0xd9b79a),SAND=hex(0xc79a6a),BED=hex(0x5d7f63),PINK=hex(0xef9fc0),LITTER=hex(0xb99a52);
  for(let j=0;j<N;j++)for(let i=0;i<N;i++){const k=j*N+i,x=(i+.5)*TX-HALF,z=(j+.5)*TX-HALF,h=H[k];
   const hx=H[j*N+Math.min(i+1,N-1)]-H[j*N+Math.max(i-1,0)],hz=H[Math.min(j+1,N-1)*N+i]-H[Math.max(j-1,0)*N+i];
   const l=1/Math.hypot(hx,hz,2*TX),ny=2*TX*l;NRM[k*4]=(-hx*l*.5+.5)*255;NRM[k*4+1]=(ny*.5+.5)*255;NRM[k*4+2]=(-hz*l*.5+.5)*255;NRM[k*4+3]=255;

@@ -23,24 +23,28 @@ vec3 fogged(vec3 c,vec3 w){vec3 v=w-cameraPosition;float d=length(v);v/=d;float 
 vec3 inkCol(vec3 c,vec3 w,vec3 N,float glowK){float gl,fr;float h=blightAt(w.xz,gl,fr);if(h>.004){float l=dot(c,vec3(.34,.52,.14));float dist=distance(w,cameraPosition);
  vec2 q=abs(N.y)>.62?w.xz:vec2(w.x*abs(N.z)+w.z*abs(N.x),w.y*1.2);float lod=clamp(floor(log2(max(dist,3.)/5.)),0.,6.);float fq=26./exp2(lod);float wob=nz(w.xz*.05+w.y*.03).r*7.;
  float h1=sin((q.x+q.y)*fq+wob),h2=sin((q.x-q.y*.9)*fq*1.07-wob);float fade=smoothstep(130.,50.,dist);
- float t=smoothstep(.10,.16,l)*.24+smoothstep(.30,.36,l)*.27+smoothstep(.55,.63,l)*.33;vec3 k=mix(vec3(.055,.04,.10),vec3(.80,.78,.88),t+.03);
- k*=1.-.55*fade*smoothstep(.1,.55,h1)*smoothstep(.46,.34,l);k*=1.-.6*fade*smoothstep(.15,.6,h2)*smoothstep(.24,.14,l);
- float v=nz(w.xz*.018+w.y*.02).g;float vein=smoothstep(.040,.012,v)*glowK*smoothstep(.2,.8,N.y)*smoothstep(.47,.60,nz(w.xz*.0071+.31).r);k=mix(k,vec3(.30,1.25,.55)*(.75+.35*sin(uTime*1.7+w.x*.3+w.z*.2)),vein*smoothstep(110.,20.,dist));
+ float t=(smoothstep(.10,.16,l)*.24+smoothstep(.30,.36,l)*.27+smoothstep(.55,.63,l)*.33)*.35+smoothstep(.02,.85,l)*.55;vec3 k=mix(vec3(.055,.04,.10),vec3(.80,.78,.88),t+.03);
+ k*=1.-.26*fade*smoothstep(.1,.55,h1)*smoothstep(.46,.34,l);k*=1.-.34*fade*smoothstep(.15,.6,h2)*smoothstep(.24,.14,l);
+ vec2 vq=w.xz*.018+w.y*.02+(nz(w.xz*.021).ra-.5)*.10+(nz(w.xz*.11).ra-.5)*.018;float v=nz(vq).g;float vein=smoothstep(.040,.012,v)*glowK*smoothstep(.2,.8,N.y)*smoothstep(.47,.60,nz(w.xz*.0071+.31).r);k=mix(k,vec3(.30,1.25,.55)*(.75+.35*sin(uTime*1.7+w.x*.3+w.z*.2)),vein*smoothstep(110.,20.,dist));
  c=mix(c,k,h);}c+=fr*vec3(.35,1.25,.55)*.8+gl*vec3(1.35,.82,.40);return c;}
 `;
 const FL=`
 float cloudSh(vec2 p){float n=nz(p*.0011-uWind.xy*uTime*.0016).r*.65+nz(p*.0034-uWind.xy*uTime*.003).a*.35;return mix(1.,smoothstep(.60,.52,n),.72*(1.-uNight));}
+// small bumps from a height function, no tangents needed
+vec3 bumpN(vec3 N,vec3 w,float h,float k){vec3 a=dFdx(w),b=dFdy(w);vec3 r=cross(b,N),q=cross(N,a);float d=dot(a,r);vec3 g=sign(d)*(dFdx(h)*r+dFdy(h)*q);return normalize(abs(d)*N-k*g);}
+float triN(vec3 p,vec3 N){vec3 n=abs(N);return n.y>.6?texture(uNoise,p.xz).r:n.x>n.z?texture(uNoise,p.zy).r:texture(uNoise,p.xy).r;}
 vec3 plights(vec3 base,vec3 N,vec3 w){vec3 a=vec3(0.);for(int i=0;i<6;i++){vec3 l=uPL[i].xyz-w;float d=length(l);float r=uPL[i].w;if(d<r){float k=1.-d/r;float t=smoothstep(.0,.12,k)*.35+smoothstep(.33,.42,k)*.35+smoothstep(.65,.75,k)*.4;a+=uPLc[i]*t*(.45+.55*smoothstep(-.1,.15,dot(N,l/d)));}}return a*(base*.85+.08);}
 vec3 toon(vec3 base,vec3 N,vec3 w,float sh,float rim,float spec,float soft){
  vec3 V=normalize(cameraPosition-w);float nl=dot(N,uSunDir);float s=sh*cloudSh(w.xz);
- float lit=smoothstep(-soft,soft+.015,nl-.06)*s;
- vec3 sd=base*uShade*mix(.95,1.24,N.y*.5+.5);
- vec3 li=base*uSunCol*(1.+.07*smoothstep(.55,.62,nl));
+ // half drawn, half real: a soft terminator with a little of the hard cel edge left in it
+ float band=smoothstep(-soft-.05,soft+.07,nl-.06),wrap=clamp((nl+.12)/1.12,0.,1.);float lit=mix(band,sqrt(wrap)*1.06,.62)*s;
+ vec3 am=mix(vec3(dot(uShade,vec3(.34,.44,.22))),uShade,.62);vec3 sd=base*am*mix(.70,1.20,N.y*.5+.5);sd+=base*uSunCol*.10*max(-N.y,0.)*(1.-uNight);
+ vec3 li=base*uSunCol*(.94+.14*smoothstep(.2,1.,nl));
  vec3 c=mix(sd,li,lit);
- float edgeBand=lit*(1.-lit)*4.;c+=base*vec3(.22,.03,-.02)*edgeBand*(1.-uNight)*.55;
+ float edgeBand=lit*(1.-lit)*4.;c+=base*vec3(.22,.03,-.02)*edgeBand*(1.-uNight)*.38;
  float f=1.-max(dot(N,V),0.);float back=.5+.5*smoothstep(.2,-.6,dot(-V,-uSunDir));
- c+=smoothstep(.60,.72,f)*rim*mix(uMid*.22,uSunCol*.42,max(lit,back*s*.6))*(base*.7+.3);
- if(spec>0.){float h=pow(max(dot(N,normalize(V+uSunDir)),0.),90.);c+=smoothstep(.25,.35,h)*spec*uSunCol*s;}
+ c+=smoothstep(.60,.72,f)*rim*mix(uMid*.16,uSunCol*.30,max(lit,back*s*.6))*(base*.7+.3);
+ {vec3 H=normalize(V+uSunDir);float nh=max(dot(N,H),0.);float rg=spec>0.?.10:.30;float d=nh*nh*(rg-1.)+1.;float D=rg/(d*d);float fr=.04+.96*pow(1.-max(dot(H,V),0.),5.);c+=min(D*fr*max(nl,0.),2.5)*uSunCol*s*(spec>0.?.35+spec:.22);if(spec>0.){vec3 R=reflect(-V,N);R.y=abs(R.y);c+=skyGrad(R)*spec*(.05+.6*pow(f,4.));}}
  return c+plights(base,N,w);}
 `;
 export function toon(o={}){

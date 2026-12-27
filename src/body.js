@@ -21,7 +21,7 @@ export class Body{
   for(let i=0;i<n;i++){const e=m.get(K[i])||V(0,1,0);const l=e.length()||1;N[i*3]=e.x/l;N[i*3+1]=e.y/l;N[i*3+2]=e.z/l}
   const g=new T.BufferGeometry,F=(k,a,s)=>g.setAttribute(k,new T.Float32BufferAttribute(a,s));F('position',this.p,3);F('normal',N,3);F('uv',this.u,2);F('aCol',this.c,4);if(!o.rigid){g.setAttribute('skinIndex',new T.Uint16BufferAttribute(this.si,4));F('skinWeight',this.sw,4)}g.setIndex(this.i);g.computeBoundingSphere();return g}
 }
-export const outline=(w=.0032,col=[.16,.09,.16])=>new T.ShaderMaterial({glslVersion:T.GLSL3,uniforms:{...G,oW:{value:w},uDis:{value:0}},side:T.BackSide,vertexShader:`
+export const outline=(w=.0032,col=[.20,.12,.16])=>new T.ShaderMaterial({glslVersion:T.GLSL3,uniforms:{...G,oW:{value:w*.62},uDis:{value:0}},side:T.BackSide,vertexShader:`
 #include <common>
 #include <skinning_pars_vertex>
 ${LIB}

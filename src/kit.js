@@ -16,7 +16,7 @@ export class Kit{
  build(o={}){const g=new T.BufferGeometry;g.setAttribute('position',new T.Float32BufferAttribute(this.p,3));g.setAttribute('normal',new T.Float32BufferAttribute(this.n,3));g.setAttribute('uv',new T.Float32BufferAttribute(this.u,2));g.setAttribute('aCol',new T.Float32BufferAttribute(this.c,4));g.computeBoundingSphere();return g}
  mesh(mat=propMat()){const m=new T.Mesh(this.build(),mat);m.castShadow=m.receiveShadow=true;return m}
 }
-let PM;export const propMat=()=>PM||=toon({vc:true,rim:.35,soft:.02,edge:1,side:T.DoubleSide,twoSided:true,fBase:`float fl=floor(vUv.y);float nb=texture(uNoise,vec2(vW.x+vW.z,vW.y*1.7)*.09).r;base*=.94+.11*smoothstep(.44,.5,nb);
+let PM;export const propMat=()=>PM||=toon({vc:true,rim:.35,soft:.02,edge:1,side:T.DoubleSide,twoSided:true,fBase:`float fl=floor(vUv.y);float nb=texture(uNoise,vec2(vW.x+vW.z,vW.y*1.7)*.09).r;base*=.90+.17*smoothstep(.36,.60,nb);{float dd=distance(vW,cameraPosition);float g=triN(vW*.9,N)*.7+triN(vW*3.1,N)*.3;base*=mix(1.,.84+.32*g,smoothstep(70.,8.,dd));if(dd<26.)N=bumpN(N,vW,g,.035*smoothstep(26.,8.,dd));float str=triN(vec3(vW.x*.6,vW.y*.05,vW.z*.6),N);base*=1.-.16*smoothstep(.55,.75,str)*step(abs(N.y),.5);}
  if(fl==1.){float s=abs(fract(vUv.x)-.5)*2.;base*=mix(.72,1.12,smoothstep(.15,.75,s));float rw=fract(vUv.y*7.);base*=1.-.22*smoothstep(.12,.0,rw);}
  else if(fl==2.){float s=fract(vUv.x);base*=1.-.35*smoothstep(.06,.0,min(s,1.-s));base*=.92+.16*hash1(vec2(floor(vUv.x),3.));}
  else if(fl==3.){vec2 g=fract(vec2(vUv.x,fract(vUv.y)*4.));float l=min(min(g.x,1.-g.x),min(g.y,1.-g.y));base=mix(vec3(.36,.24,.2),base,smoothstep(.05,.08,l));emit=step(.08,l)*.9*smoothstep(.2,.7,uNight);}
