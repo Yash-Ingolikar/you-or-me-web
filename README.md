@@ -2,13 +2,16 @@
 
 A two-player story game for the browser. Ash and Ana spend a Sunday morning in Cubbon Park, until something is poured on the grass and the colour goes out of everything but the two of them.
 
-This version covers Cubbon Park and Mumbai: Marine Drive at rush hour, the roofs above it, a night inside the Helix House office, and what the two of them carry out of it. Manali comes next.
+This version covers Cubbon Park, Mumbai and Manali. In Mumbai: Marine Drive at rush hour, the roofs above it, and a night inside the Helix House office. In Manali: a frozen lake on a horse and a yak, a cold store with eleven crates, a blizzard, a ski run with the mountain coming down behind it, and two dragons. Hampi comes next.
 
 ![Walking to the bandstand](docs/walk.jpg)
 ![Marine Drive](docs/drive.jpg)
 ![Night shift](docs/office.jpg)
 ![The Manager](docs/manager.jpg)
 ![Gliding over the bay](docs/glide.jpg)
+![Horse and yak against the wolves](docs/manali-ride.jpg)
+![Two dragons after a helicopter](docs/manali-chase.jpg)
+![The door to Hampi](docs/manali-portal.jpg)
 
 ## Play
 
@@ -28,7 +31,10 @@ Moves arrive with the story, and the pause menu lists the ones you have.
 | F | Pull yourself to a ledge or an enemy |
 | C | Slide while running, dive in the air, crouch |
 | G | Throw a coin; guards go and look |
-| Q, R | Ash: Earthbreaker, Straight Six. Ana: Snare, Bloom |
+| Q, R, V | Ash: Earthbreaker, Straight Six, Ember. Ana: Snare, Bloom, Frost Fan |
+| E, H | Get on or off your horse or yak, whistle for it |
+| On skis | A and D carve, W tucks, S brakes, Space jumps |
+| On a dragon | Mouse or W A S D steers, left click breathes, Shift rolls |
 | E | Finish a dazed enemy, quiet takedown, hold hands, revive, use |
 | X | Both players: Never Let Go |
 | Z, T | Lock on, quick phrases |
@@ -49,7 +55,7 @@ npm run deploy   # build and publish to your own Cloudflare account
 
 ## How it is made
 
-There are no model, texture, sound or music files. `src/` builds them when the page loads: `body.js` and `gear.js` the people, `trees.js`, `land.js` and `park.js` the park, `sky.js` and `post.js` the light and drawn look, `mumbai.js` and `coast.js` the city, `audio.js` the effects, `music.js` the score. `story.js` (the park) and `mumbaistory.js` are the script, read top to bottom. `hero.js`, `moves.js`, `foes.js`, `quiet.js`, `manager.js` and `bot.js` are play. `net.js` and `server/` join two players: the host decides about enemies and story, each computer owns its own hero.
+There are no model, texture, sound or music files. `src/` builds them when the page loads: `body.js` and `gear.js` the people, `trees.js`, `land.js` and `park.js` the park, `sky.js` and `post.js` the light and drawn look, `mumbai.js` and `coast.js` the city, `manali.js` and `valley.js` the snow, `beasts.js` the animals and machines, `hampi.js` what is behind the portal, `audio.js` the effects, `music.js` the score. `story.js` (the park), `mumbaistory.js` and `manalistory.js` are the script, read top to bottom. `hero.js`, `moves.js`, `foes.js`, `ride.js`, `quiet.js`, `manager.js`, `frost.js` and `bot.js` are play. `net.js` and `server/` join two players: the host decides about enemies and story, each computer owns its own hero.
 
 `tools/shot.mjs` opens a built page in headless Chromium and runs a script against it; `tools/auto.js` plays the game for tests (use with `node build.mjs --debug`).
 
