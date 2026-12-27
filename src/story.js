@@ -6,7 +6,7 @@ const SIT={hy:-.70,hx:-.16,sx:.22,cx:.12,lf:1.95,lk:1.75,rf:1.95,rk:1.75,la:.1,r
 // someone who is not a hero: walks, talks, holds a pose
 class Actor{
  constructor(W,look,x,z,yaw){this.W=W;this.h=new Human(W.scene,look);this.p=this.h.g.position;this.yaw=yaw;this.talkT=0;this.ph=0;this.sp=0;this.t=Math.random()*9;this.place(x,z,yaw)}
- place(x,z,yaw){this.p.set(x,this.W.phys.ground(x,z,heightAt(x,z)+1.2)+(this.lift||0),z);if(yaw!=null)this.yaw=yaw;this.h.g.rotation.y=this.yaw;this.path=null}
+ place(x,z,yaw){this.p.set(x,this.W.phys.ground(x,z,this.W.lvl(x,z)-.8)+(this.lift||0),z);if(yaw!=null)this.yaw=yaw;this.h.g.rotation.y=this.yaw;this.path=null}
  walk(x,z,v,yaw){return new Promise(r=>{if(this.W.skipping){this.place(x,z,yaw);r()}else this.path={x,z,v,yaw,r}})}
  update(dt,t){const h=this.h,q=this.path;let sp=0;if(q){const dx=q.x-this.p.x,dz=q.z-this.p.z,d=Math.hypot(dx,dz);if(d<q.v*dt+.05){this.path=null;if(q.yaw!=null)this.yaw=q.yaw;q.r()}else{this.yaw=Math.atan2(dx,dz);sp=q.v;this.p.x+=dx/d*sp*dt;this.p.z+=dz/d*sp*dt;this.p.y=this.W.phys.ground(this.p.x,this.p.z,this.p.y+.5)}}
   h.g.rotation.y=dampAng(h.g.rotation.y,this.yaw,10,dt);h.k=12;if(sp){const run=sp>3.6;this.ph+=dt*(run?3.8+sp:2.1+sp*1.5);const s=Math.sin(this.ph),c=Math.cos(this.ph),A=run?.95:.4,K=run?1.6:.8;h.k=26;h.set({hy:-.03+Math.abs(c)*.05,lf:s*A+.08,rf:-s*A+.08,lk:.15+Math.max(0,c)*K,rk:.15+Math.max(0,-c)*K,cy:s*.16,hx:run?.28:.02,sx:run?.12:.03,Lf:-s*(run?.9:.4),Rf:s*(run?.9:.4),Lb:run?1.35:.3,Rb:run?1.35:.3,Lo:.14,Ro:.14,nx:run?-.3:0})}else h.idle(t+this.t);
@@ -14,7 +14,7 @@ class Actor{
 }
 export class Story{
  constructor(W){this.W=W;this.clean()}
- clean(){for(const a of this.npc||[])a.h.kill();for(const p of this.props||[])p.removeFromParent();this.npc=[];this.by={};this.up=[];this.props=[];this.trig=[];this.waves={};this.lt=[];this.it=[];this.drift=null;this.fire=null;this.talking=false;const W=this.W;W.canHold=false;W.holdCut=W.thCut=false;W.forceBk=null;W.goals=[];if(W.park){W.park.doorOpen=false;W.park.trV=0;for(const b of W.park.bl){b.tg=0;b.open=0}}this.boss=null}
+ clean(){for(const a of this.npc||[])a.h.kill();for(const p of this.props||[])p.removeFromParent();this.onQuiet=this.onSpot=null;this.npc=[];this.by={};this.up=[];this.props=[];this.trig=[];this.waves={};this.lt=[];this.it=[];this.drift=null;this.fire=null;this.talking=false;const W=this.W;W.canHold=false;W.holdCut=W.thCut=false;W.forceBk=null;W.goals=[];if(W.park){W.park.doorOpen=false;W.park.trV=0;for(const b of W.park.bl){b.tg=0;b.open=0}}this.boss=null}
  lights(){return this.lt}
  // ---- helpers
  actor(name,look,x,z,yaw){const a=new Actor(this.W,look,x,z,yaw);this.npc.push(a);if(name)this.by[name]=a;if(name=='Chai seller'){a.lift=.34;a.place(x,z,yaw)}return a}

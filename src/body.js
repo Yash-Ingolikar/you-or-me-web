@@ -238,4 +238,12 @@ export const LOOKS={}; for(const[k,v]of Object.entries({
  seller:{sh:1.02,scale:1.12,male:1,skin:0x857f90,hair:0xcfc9d4,style:'short',top:0xd9c9a4,sleeve:'long',trim:0xb8432f,pants:0x6a4aa0,legs:'lungi',hat:'sun',hatC:0xd9b46a,hatB:0x6a4aa0,shoes:0x4a3a34,plain:1,legW:.9,armW:.85,lite:1},
  gardener:{sh:1.5,scale:2.25,head:.80,fat:1.22,belly:1.3,male:1,skin:0x7d7868,hair:0x3a4438,style:'short',top:0x59694a,trim:0x8a8a58,sleeve:'half',pants:0x5a4a38,legs:'plain',hat:'sun',hatC:0xa88a4a,hatB:0x3a5a3a,shoes:0x3a3228,plain:1,armW:1.45,legW:1.25,belt:0x4a3626,wrist:0x3a4a34,lite:1,line:.006},
  maali:{sh:1.05,scale:1.05,male:1,skin:0xa87048,hair:0xcfcac4,brow:0xbfb9b0,style:'short',eye:0x4a3020,top:0x6f7f5a,trim:0x9a9a68,sleeve:'half',pants:0x6a5844,legs:'plain',shoes:0x4a3a30,plain:1,seed:4,lite:1}
+,
+ commuter:{sh:1.08,scale:1.08,male:1,skin:0x8a8492,hair:0x1c1820,style:'short',top:0xdfe4ea,trim:0x8fa0b4,sleeve:'long',belt:0x2a2028,pants:0x39405a,legs:'plain',shoes:0x2a2028,watch:1,lite:1},
+ commuterF:{fem:1,sh:.96,scale:1.03,skin:0x938896,hair:0x201822,style:'pony',tie:0xd2382f,ponyLen:.34,lite:1,kurta:1,long:.36,top:0x2f7f8c,trim:0xe2b04a,sleeve:'three',pants:0xe9dcc0,legs:'plain',shoes:0x6a3a2e},
+ guard:{sh:1.14,scale:1.09,male:1,skin:0xa87048,hair:0x1c1820,brow:0x1c1820,eye:0x3a2a20,style:'short',top:0x23303f,trim:0x2f9a5a,jacket:0x2b3442,zip:1,pants:0x1f242e,legs:'plain',belt:0x15161c,shoes:0x15161c,hat:'band',hatC:0x2f9a5a,wrist:0x2f9a5a,lite:1},
+ riot:{sh:1.32,scale:1.18,male:1,skin:0x3a3f4c,hair:0x1c1820,style:'bald',visor:1,top:0x2b3442,trim:0xe5a62e,jacket:0x20262f,zip:1,pants:0x1f242e,legs:'plain',belt:0xe5a62e,shoes:0x15161c,plain:1,armW:1.25,legW:1.15,lite:1},
+ manager:{sh:1.42,scale:1.92,head:.84,fat:1.12,belly:1.35,male:1,skin:0x9a8d80,hair:0x2a2628,brow:0x2a2628,style:'short',top:0xf0ece4,trim:0xb8432f,jacket:0x3a3f5c,jLen:.6,pants:0x3a3f5c,legs:'plain',belt:0x2a1c18,shoes:0x1f1a1c,sleeve:'long',watch:1,armW:1.2,legW:1.1,lite:1,line:.005},
+ chotu:{sh:.98,scale:1.0,male:1,skin:0xa06a44,hair:0x1c1820,brow:0x1c1820,eye:0x3a2416,style:'short',top:0xe58a2a,trim:0xf4e6c8,sleeve:'half',pants:0x3f5a8c,legs:'plain',shoes:0xf3f1ec,lite:1,seed:6},
+ aunty:{fem:1,sh:1.0,scale:1.0,skin:0xb07a52,hair:0x3a3438,style:'pony',tie:0xe2b04a,ponyLen:.30,lite:1,kurta:1,long:.46,top:0x6a4aa0,trim:0xe2b04a,sleeve:'three',pants:0xe9dcc0,legs:'plain',shoes:0x6a3a2e}
 }))LOOKS[k]={...v,key:k};
