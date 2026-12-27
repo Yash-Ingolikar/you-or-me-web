@@ -1,5 +1,17 @@
 // Terrain chunks, GPU grass & flowers, sea, wind particles.
-import*as T from'three';import{G,toon,fx}from'./gl.js';import{WORLD,HALF,TX,heightAt,H,N}from'./map.js';import{rng}from'./util.js';
+import*as T from'three';import{G,toon,fx}from'./gl.js';import{WORLD,HALF,TX,heightAt,H,N}from'./map.js';import{rng}from'./util.js';import{COAST as C0}from'./coast.js';
+// the street, drawn from its distance to the sea wall: tiles, kerbs, lanes, and lamps in wet tar
+const COAST=C0+`
+void cityG(vec3 w,inout vec3 base,out float wet){vec2 q=coast(w.xz);float d=q.x,s=q.y*1.06;float dist=distance(w,cameraPosition),aa=clamp(dist*.004,.012,.5),far=smoothstep(120.,30.,dist);vec4 n=texture(uNoise,w.xz*.05),m=texture(uNoise,w.xz*.31);wet=0.;
+ if(d<0.){base=mix(vec3(.27,.26,.26),vec3(.44,.42,.40),n.r);return;}
+ if(d<12.){vec2 t=vec2(d,s)/.62;t.x+=.5*mod(floor(t.y),2.);vec2 g=abs(fract(t)-.5);float jo=smoothstep(.46-aa,.49,max(g.x,g.y))*far;base=mix(vec3(.60,.50,.43),vec3(.70,.60,.51),hash1(floor(t)))*(.86+.28*n.r);float wv=sin(s*.42)*1.1;float band=smoothstep(.32+aa,.32-aa,abs(d-6.2-wv))+smoothstep(.32+aa,.32-aa,abs(d-6.2+wv));base=mix(base,vec3(.36,.30,.30),min(band,1.)*.72);base*=1.-.30*jo;wet=.28*smoothstep(.45,.62,n.a);}
+ else if(d<34.){if(d>22.&&d<24.6)return;float a=d<23.?d-12.2:33.9-d;base=mix(vec3(.155,.155,.175),vec3(.235,.23,.24),n.r*.7+m.r*.3);base*=.92+.16*m.b*far;float lane=min(abs(a-3.4),abs(a-6.7));float mk=smoothstep(.09+aa,.09-aa*.5,lane)*step(.45,fract(s/7.))+smoothstep(.07+aa,.07-aa*.5,abs(a-.45))+smoothstep(.07+aa,.07-aa*.5,abs(a-9.5));base=mix(base,vec3(.80,.78,.70),min(mk,1.)*(.55+.35*m.r));for(int i=0;i<3;i++){float zc=float(i)*62.-28.;float e=abs(s-zc);if(e<2.2)base=mix(base,vec3(.80,.78,.70),step(.5,fract(d*.9))*.8);}
+  wet=.35+.65*smoothstep(.42,.60,n.a*.6+n.r*.4);}
+ else if(d<38.){vec2 t=vec2(d,s)/.9;vec2 g=abs(fract(t)-.5);base=vec3(.56,.52,.49)*(.85+.25*n.r)*(.95+.1*hash1(floor(t)))*(1.-.3*smoothstep(.47-aa,.495,max(g.x,g.y))*far);wet=.2;}
+ else{base=mix(vec3(.38,.36,.36),vec3(.48,.45,.43),n.r)*(.9+.2*m.r);wet=.25*smoothstep(.5,.6,n.a);}}
+vec3 wetC(vec3 c,vec3 w,vec3 N,float wet){if(wet<=0.)return c;vec3 V=normalize(cameraPosition-w);vec4 a=texture(uNoise,w.xz*.23),b=texture(uNoise,w.xz*1.3);vec3 n=normalize(vec3((a.r-.5)*.10+(b.r-.5)*.05,1.,(a.a-.5)*.10+(b.a-.5)*.05));vec3 R=reflect(-V,n);float f=.03+.97*pow(1.-max(dot(n,V),0.),5.);c=mix(c*mix(1.,.72,wet),skyGrad(normalize(vec3(R.x,max(R.y,.02)*.8,R.z))),wet*min(f*1.1,.62));
+ // the lamps, pulled long towards you
+ float sg=sign(cameraPosition.z-w.z);vec2 q=coast(w.xz);float k0=floor(q.y/24.);for(int i=0;i<5;i++){float s=(k0+.5-sg*(float(i)-.5))*24.;s=floor(s/24.+.5)*24.;float t=-180.*s/52900.,l=sqrt(1.+t*t);vec2 nr=vec2(1.,-t)/l,p=vec2(shoreX(s),s)+nr*23.3;for(int j=0;j<2;j++){vec3 L=vec3(p.x,12.9,p.y);L.xz+=nr*(float(j)*5.4-2.7);vec3 D=normalize(L-w);vec2 hr=normalize(R.xz),hd=normalize(D.xz);float side=1.-dot(hr,hd);float up=abs(D.y-R.y);float sp=exp(-side*420.)*exp(-up*up*22.);c+=vec3(1.5,.92,.42)*sp*wet*uNight*1.15*min(1.,f*8.+.25);}}return c;}`;
 const HMV=`float hAt(vec2 p){return textureLod(uHm,wuv(p),0.).r;}`;
 export class Land{
  constructor(scene){this.scene=scene;this.chunks=[];const CS=64,n=WORLD/CS;
@@ -7,8 +19,8 @@ export class Land{
   for(let j=0;j<m-1;j++)for(let i=0;i<m-1;i++){const a=j*m+i,b=a+1,c=a+m,d=c+1;ix.push(a,c,b,b,c,d)}
   g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('normal',new T.Float32BufferAttribute(new Float32Array(p.length).fill(0).map((_,i)=>i%3==1?1:0),3));g.setAttribute('uv',new T.Float32BufferAttribute(new Float32Array(p.length/3*2),2));g.setIndex(ix);return g};
  this.geo=[mk(64),mk(32),mk(16),mk(8)];
- const mat=toon({veins:1,rim:0,edge:.55,soft:.05,vHead:HMV,vWorld:`worldPosition.y=hAt(worldPosition.xz)-position.y*3.;wn=normalize(textureLod(uNm,wuv(worldPosition.xz),0.).xyz*2.-1.);`,
- fBase:`vec2 wp=wuv(vW.xz);N=normalize(texture(uNm,wp).xyz*2.-1.);vec4 cm=texture(uCm,wp);base=cm.rgb;
+ const mat=toon({veins:1,rim:0,edge:.55,soft:.05,vHead:HMV,fHead:COAST,vWorld:`worldPosition.y=hAt(worldPosition.xz)-position.y*3.;wn=normalize(textureLod(uNm,wuv(worldPosition.xz),0.).xyz*2.-1.);`,
+ fBase:`float wet=0.;vec2 wp=wuv(vW.xz);N=normalize(texture(uNm,wp).xyz*2.-1.);vec4 cm=texture(uCm,wp);base=cm.rgb;
  vec4 n1=texture(uNoise,vW.xz*.045),n2=texture(uNoise,vW.xz*.011);float d=distance(vW,cameraPosition);
  // painterly dabs
  float dab=smoothstep(.46,.52,n1.r)*.5+smoothstep(.56,.60,n1.a)*.5;base*=mix(1.,.90+.17*dab,smoothstep(500.,40.,d));base*=.95+.12*smoothstep(.4,.6,n2.r);
@@ -17,15 +29,16 @@ export class Land{
  float st=texture(uNoise,vec2((vW.x+vW.z)*.012,vW.y*.075)).r;float cr=texture(uNoise,vec2((vW.x-vW.z)*.05,vW.y*.028)).r;
  vec3 rock=mix(vec3(.50,.47,.52),vec3(.73,.68,.66),smoothstep(.42,.50,st));rock=mix(rock,vec3(.86,.80,.74),smoothstep(.57,.61,cr)*.7);rock*=1.-.30*smoothstep(.40,.36,cr);
  rock=mix(rock,vec3(.60,.62,.76),smoothstep(60.,110.,vW.y)*.7);rock=mix(rock,cm.rgb,smoothstep(.62,.68,n1.a+N.y*.18)*.55);
- base=mix(base,rock,rk);edge=mix(.0,.75,rk);
+ if(uCity>.5)rk=0.;base=mix(base,rock,rk);edge=mix(.0,.75,rk);if(uCity>.5)cityG(vW,base,wet);
  // wet caustics
  if(vW.y<.35){float ca=texture(uNoise,vW.xz*.05+uTime*.006).g*texture(uNoise,vW.xz*.043-uTime*.007).g;base+=smoothstep(.03,.006,ca)*.16*smoothstep(.3,-.4,vW.y)*smoothstep(-6.,-1.,vW.y);}`,
- fPost:`float g0=gust(vW.xz)*smoothstep(.2,.8,cm.a)*(1.-rk);c+=c*g0*.13;`});
+ fPost:`if(uCity>.5)c=wetC(c,vW,N,wet);float g0=gust(vW.xz)*smoothstep(.2,.8,cm.a)*(1.-rk);c+=c*g0*.13;`});
  this.mat=mat;for(let j=0;j<n;j++)for(let i=0;i<n;i++){let lo=1e9,hi=-1e9;const s=CS/TX;for(let b=0;b<=s;b+=2)for(let a=0;a<=s;a+=2){const h=H[Math.min(N-1,j*s+b)*N+Math.min(N-1,i*s+a)];if(h<lo)lo=h;if(h>hi)hi=h}
   if(hi<-13)continue;const m=new T.Mesh(this.geo[3],mat);m.position.set(i*CS-HALF,0,j*CS-HALF);m.updateMatrixWorld();m.matrixAutoUpdate=false;m.receiveShadow=true;m.frustumCulled=false;m.box=new T.Box3(new T.Vector3(m.position.x,lo-4,m.position.z),new T.Vector3(m.position.x+CS,hi+1,m.position.z+CS));this.chunks.push(m);scene.add(m)}
  // grass
  this.grass=[this.mkGrass(60,15000,0),this.mkGrass(190,17000,1)];this.flowers=this.mkFlowers();
  this.water()}
+ bounds(){const s=64/TX;for(const m of this.chunks){let lo=1e9,hi=-1e9;const i=(m.position.x+HALF)/TX|0,j=(m.position.z+HALF)/TX|0;for(let b=0;b<=s;b+=2)for(let a=0;a<=s;a+=2){const h=H[Math.min(N-1,j+b)*N+Math.min(N-1,i+a)];if(h<lo)lo=h;if(h>hi)hi=h}m.box.min.y=lo-4;m.box.max.y=hi+1}}
  mkGrass(S,n,far){const g=new T.InstancedBufferGeometry,p=[],nm=[],uv=[],ix=[];const R=rng(3+far);const bl=far?3:5,seg=far?1:2;
   for(let b=0;b<bl;b++){const a=R()*6.28,r=far?.55*R():.22*Math.sqrt(R()),ox=Math.cos(b*2.4)*r,oz=Math.sin(b*2.4)*r,w=(far?.15:.048)*(.8+R()*.5),h=(.7+R()*.5),ln=(.18+R()*.28)*h,dx=Math.cos(a),dz=Math.sin(a),b0=p.length/3;
    for(let s=0;s<seg;s++){const t=s/seg,ww=w*(1-t*.45),q=ln*t*t;p.push(ox-dz*ww+dx*q,h*t,oz+dx*ww+dz*q,ox+dz*ww+dx*q,h*t,oz-dx*ww+dz*q);nm.push(dx,1,dz,dx,1,dz);uv.push(0,t,1,t)}

@@ -1,11 +1,11 @@
 // Shared uniforms, the cel-shading material and small GLSL library.
-import*as T from'three';import{noise,rng}from'./util.js';import{WORLD}from'./map.js';
+import*as T from'three';import{noise,rng}from'./util.js';import{WORLD}from'./map.js';import{COAST}from'./coast.js';
 T.ColorManagement.enabled=false;
 const V3=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),V4=(x=0,y=0,z=0,w=0)=>new T.Vector4(x,y,z,w);
 export const G={uTime:{value:0},uSunDir:{value:V3(.4,.7,.5)},uSunPos:{value:V3(.4,.7,.5)},uSunCol:{value:V3(1.06,1,.92)},uShade:{value:V3(.55,.6,.85)},uZen:{value:V3()},uMid:{value:V3()},uHor:{value:V3()},uFogSun:{value:V3()},uFogD:{value:1},uNight:{value:0},uGold:{value:0},
- uWind:{value:V4(1,.3,1,0)},uNoise:{value:null},uRegion:{value:null},uHm:{value:null},uNm:{value:null},uCm:{value:null},uBl:{value:V4(0,0,0,0)},uCl:{value:[0,1,2,3,4].map(()=>V4())},uBlk:{value:0},uPlayer:{value:V4()},uPL:{value:[0,1,2,3,4,5].map(()=>V4(0,-999,0,1))},uPLc:{value:[0,1,2,3,4,5].map(()=>V3())},uCamF:{value:V3()},uCLit:{value:V3(1,1,1)},uCShade:{value:V3(.7,.78,.95)},uPulse:{value:V4(0,0,-1,0)}};
+ uWind:{value:V4(1,.3,1,0)},uNoise:{value:null},uRegion:{value:null},uHm:{value:null},uNm:{value:null},uCm:{value:null},uBl:{value:V4(0,0,0,0)},uCl:{value:[0,1,2,3,4].map(()=>V4())},uBlk:{value:0},uPlayer:{value:V4()},uPL:{value:[0,1,2,3,4,5].map(()=>V4(0,-999,0,1))},uPLc:{value:[0,1,2,3,4,5].map(()=>V3())},uCamF:{value:V3()},uCLit:{value:V3(1,1,1)},uCShade:{value:V3(.7,.78,.95)},uPulse:{value:V4(0,0,-1,0)},uCity:{value:0},uRoom:{value:V3()}};
 export const LIB=`
-uniform float uTime,uFogD,uNight,uGold;uniform vec3 uSunDir,uSunPos,uSunCol,uShade,uZen,uMid,uHor,uFogSun,uCamF,uCLit,uCShade;uniform vec4 uWind,uPlayer,uPulse;uniform sampler2D uNoise,uRegion,uHm,uNm,uCm;uniform vec4 uBl,uCl[5];uniform float uBlk;uniform vec4 uPL[6];uniform vec3 uPLc[6];
+uniform float uTime,uFogD,uNight,uGold,uCity;uniform vec3 uRoom;uniform vec3 uSunDir,uSunPos,uSunCol,uShade,uZen,uMid,uHor,uFogSun,uCamF,uCLit,uCShade;uniform vec4 uWind,uPlayer,uPulse;uniform sampler2D uNoise,uRegion,uHm,uNm,uCm;uniform vec4 uBl,uCl[5];uniform float uBlk;uniform vec4 uPL[6];uniform vec3 uPLc[6];
 const float WORLD=${WORLD}.;
 float hash1(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 vec2 wuv(vec2 p){return p/WORLD+.5;}
@@ -41,6 +41,8 @@ vec3 toon(vec3 base,vec3 N,vec3 w,float sh,float rim,float spec,float soft){
  vec3 am=mix(vec3(dot(uShade,vec3(.34,.44,.22))),uShade,.62);vec3 sd=base*am*mix(.70,1.20,N.y*.5+.5);sd+=base*uSunCol*.10*max(-N.y,0.)*(1.-uNight);
  vec3 li=base*uSunCol*(.94+.14*smoothstep(.2,1.,nl));
  vec3 c=mix(sd,li,lit);
+ // inside the office: pools of ceiling light, not the sky
+ if(uRoom.x>0.&&w.y>33.9&&w.y<43.&&w.x>-30.1&&w.x<34.1&&w.z>-204.1&&w.z<-147.9){vec2 ce=floor(w.xz/8.),q=w.xz-(ce+.5)*8.;float on=step(.5,mod(ce.x+ce.y*2.,3.));float p=on*smoothstep(6.2,.6,length(q*vec2(.8,1.)))*uRoom.y;vec3 L=normalize(vec3(-q.x,42.5-w.y,-q.y));float k=.35+.65*smoothstep(-.1,.6,dot(N,L));c=base*(mix(vec3(.20,.25,.36),vec3(.34,.36,.42),N.y*.5+.5)*uRoom.x+vec3(1.02,.93,.78)*p*k);lit=0.;s=0.;}
  float edgeBand=lit*(1.-lit)*4.;c+=base*vec3(.22,.03,-.02)*edgeBand*(1.-uNight)*.38;
  float f=1.-max(dot(N,V),0.);float back=.5+.5*smoothstep(.2,-.6,dot(-V,-uSunDir));
  c+=smoothstep(.60,.72,f)*rim*mix(uMid*.16,uSunCol*.30,max(lit,back*s*.6))*(base*.7+.3);
