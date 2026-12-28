@@ -31,7 +31,7 @@ export class Sky{
  this.dome.material.transparent=false;this.dome.material.depthTest=true;this.dome.renderOrder=10;this.dome.frustumCulled=false;scene.add(this.dome);
  this.clouds(r,scene);
  this.sun=new T.DirectionalLight(0xffffff,1);this.sun.castShadow=true;this.setShadow(2048,72);scene.add(this.sun,this.sun.target)}
- setShadow(res,rad){const s=this.sun.shadow;this.rad=rad;this.res=res;s.map?.dispose();s.map=null;s.mapSize.set(res,res);const c=s.camera;c.left=c.bottom=-rad;c.right=c.top=rad;c.near=1;c.far=520;c.updateProjectionMatrix();s.bias=-.0006;s.normalBias=.07;s.radius=1.6}
+ setShadow(res,rad){const s=this.sun.shadow;this.rad=rad;this.res=res;s.map?.dispose();s.map=null;s.mapSize.set(res,res);const c=s.camera;c.left=c.bottom=-rad;c.right=c.top=rad;c.near=1;c.far=520;c.updateProjectionMatrix();const tx=rad*2/res;s.bias=-.0006*Math.max(1,tx/.07);s.normalBias=tx>.075?tx*2.4:.07;s.radius=1.6}
  clouds(r,scene){ // paint 8 cumulus sprites as normal maps, relight them live
  const W=2048,Hh=1024,rt=new T.WebGLRenderTarget(W,Hh,{depthBuffer:false,generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter});
  const m=new T.ShaderMaterial({glslVersion:T.GLSL3,uniforms:{...G,S:{value:[...Array(110)].map(()=>new T.Vector4)}},vertexShader:'out vec2 v;void main(){v=position.xy*.5+.5;gl_Position=vec4(position.xy,0.,1.);}',

@@ -44,6 +44,21 @@ Moves arrive with the story, and the pause menu lists the ones you have.
 | Z, T | Lock on, quick phrases |
 | Esc | Menu, graphics and sound settings, name of the music playing |
 
+### On a phone
+
+Turn the phone sideways, or hold it upright and the game turns itself. Touch controls appear on their own.
+
+| Thumbs | Action |
+| --- | --- |
+| Left thumb | Walk; push past the ring to run, gallop or tuck on skis |
+| Right thumb, anywhere free | Look around |
+| Round buttons | Attack, Jump, Dodge, Guard or Mark, Slide or Crouch, Thread, powers. They change with what you are doing: Swing in the air, Breathe on a dragon, Get off on a horse |
+| The gold sign | Use, hold hands, help up, get on |
+| Swipe | Draw the kolam |
+| Your partner's name | Play as the other one |
+
+**Choose a chapter** in the title and pause menus goes straight to any of the 21 chapters.
+
 ## Run it
 
 Needs Node 22.
