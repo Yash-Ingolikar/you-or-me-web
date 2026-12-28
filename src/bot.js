@@ -1,5 +1,5 @@
 // The partner when you play alone: stays close, fights to their strengths, always comes back for you.
-import{angDiff,clamp}from'./util.js';import{heightAt,BLOOMS}from'./map.js';import{track,onTrack}from'./valley.js';
+import{angDiff,clamp}from'./util.js';import{heightAt,BLOOMS}from'./map.js';import{Ruin as W_}from'./stone.js';import{track,onTrack}from'./valley.js';
 export class Bot{
  constructor(W){this.W=W;this.tk=null;this.t=0;this.side=1;this.d=0;this.ds=1;this.I={m:0,wy:0}}
  think(h,dt){const W=this.W,I=this.I,P=W.me,F=W.foes,p=h.p;I.m=0;I.sprint=false;I.guard=false;h.hold=false;I.k=1;this.t-=dt;this.d-=dt;if(!h.alive||h.frozen||h.st=='bond')return I;
@@ -23,7 +23,7 @@ export class Bot{
   if(h.ana&&W.kolJob){const b=W.kolJob,d=to(b.x,b.z+4.6,.5,1);if(d<1){W.kolSet(true);return I}if(nd>3)return I;I.m=0}
   // 4. fight
   if(threats.length&&h.armed){const pow=W.S.pow,gap=i=>h.cds[i]<=0&&pow[i]&&!(h.stolen>0),gap3=()=>h.cds[2]<=0&&pow[3]&&!(h.stolen>0);
-   const danger=threats.find(f=>['wind','swing','dash','leap','rush','fuse'].includes(f.st)&&Math.hypot(f.x-p.x,f.z-p.z)<(f.st=='rush'?6:3.6)||f.K.boss&&this.inShape(f,p));
+   const danger=threats.find(f=>['wind','swing','dash','leap','rush','fuse','jst'].includes(f.st)&&Math.hypot(f.x-p.x,f.z-p.z)<(f.st=='rush'?6:3.6)||f.K.boss&&this.inShape(f,p));
    if(threats.some(f=>f.st=='shout'&&f.sh?.some(q=>q&&Math.abs(Math.hypot(f.x-p.x,f.z-p.z)-q.r-2.2)<1.2))&&h.ground)h.jump();
    if(danger&&this.d<=0){if(h.threat()&&W.can('counter')&&Math.random()<.22&&h.counter()){this.d=1;return I}const boss=danger.K.boss;if(!h.ana&&!boss&&Math.random()<.5){this.gu=.5}else if(Math.random()<(boss?.9:.55)){const a=Math.atan2(p.x-(danger.ax&&danger.st=='slam'?danger.ax:danger.x),p.z-(danger.ax&&danger.st=='slam'?danger.az:danger.z))+(danger.st=='roll'||danger.st=='rush'?1.5:.4)*this.side;I.wy=h.wy=a;I.m=h.mv=1;h.dodge();this.d=.9;return I}this.d=.55}
    if(this.gu>0){this.gu-=dt;I.guard=true;return I}
@@ -51,7 +51,7 @@ export class Bot{
   const s=P.st=='perch'?P.p:P.safe;if(s&&(P.ground||P.st=='perch')&&(Math.abs(s.y-p.y)>2.2||W.dist>19)&&P.st!='zip'){this.z=(this.z||0)+1/60;if(this.z>.5){this.z=0;const c=Math.cos(P.yaw)*1.1,q=Math.sin(P.yaw)*1.1;let x=s.x+c,z=s.z-q;if(Math.abs(W.phys.ground(x,z,s.y+.4)-s.y)>.6){x=s.x;z=s.z}h.act('zip',{x:+x.toFixed(2),y:+s.y.toFixed(2),z:+z.toFixed(2),k:3});return true}}else this.z=0;return false}
  // you take one, they take the next one
  join(f){const W=this.W,h=W.mate;if(!['move','perch'].includes(h.st)||!h.alive)return;let b=this.tk&&!this.tk.dead&&this.tk.quiet?this.tk:null,bd=8.5;if(!b)for(const q of W.foes.l){if(q==f||q.dead||!q.quiet||q.K.air||q.held>0)continue;const d=Math.hypot(q.x-h.p.x,q.z-h.p.z);if(d<bd&&Math.hypot(q.x-f.x,q.z-f.z)<10&&Math.abs(q.y-h.p.y)<6){bd=d;b=q}}if(b&&Math.hypot(b.x-h.p.x,b.z-h.p.z)<15){this.tk=null;h.takedown({f:b,k:'drop'});W.ui.pop('Together')}}
- inShape(f,p){if(f.st=='snp')return Math.hypot(f.x-p.x,f.z-p.z)<5.2&&f.t>.35;if(f.st=='shout')return false;if(f.st=='chr'){const dx=p.x-f.x,dz=p.z-f.z,a=dx*Math.sin(f.yaw)+dz*Math.cos(f.yaw),b=Math.abs(dx*Math.cos(f.yaw)-dz*Math.sin(f.yaw));return f.t>.7&&a>0&&a<12&&b<2.4}if(f.st=='lap')return(f.pts||[]).some(q=>Math.abs(f.t-q.t-.4)<.3&&Math.hypot(q.x-p.x,q.z-p.z)<2.1);if(f.st=='snip')return Math.hypot(f.x-p.x,f.z-p.z)<5.8&&f.t>.35;if(f.st=='slam')return f.t>.5&&Math.hypot(f.ax-p.x,f.az-p.z)<4.4;if(f.st=='roll'){const dx=p.x-f.x,dz=p.z-f.z,a=dx*Math.sin(f.yaw)+dz*Math.cos(f.yaw),b=Math.abs(dx*Math.cos(f.yaw)-dz*Math.sin(f.yaw));return f.t>.8&&a>0&&a<12&&b<3}if(f.st=='roots')return(f.pts||[]).some(q=>!q.done&&q.t-f.t<.45&&Math.hypot(q.x-p.x,q.z-p.z)<2);return false}
+ inShape(f,p){if(f.K.stone)return W_.rShape.call(null,f,p);if(f.st=='snp')return Math.hypot(f.x-p.x,f.z-p.z)<5.2&&f.t>.35;if(f.st=='shout')return false;if(f.st=='chr'){const dx=p.x-f.x,dz=p.z-f.z,a=dx*Math.sin(f.yaw)+dz*Math.cos(f.yaw),b=Math.abs(dx*Math.cos(f.yaw)-dz*Math.sin(f.yaw));return f.t>.7&&a>0&&a<12&&b<2.4}if(f.st=='lap')return(f.pts||[]).some(q=>Math.abs(f.t-q.t-.4)<.3&&Math.hypot(q.x-p.x,q.z-p.z)<2.1);if(f.st=='snip')return Math.hypot(f.x-p.x,f.z-p.z)<5.8&&f.t>.35;if(f.st=='slam')return f.t>.5&&Math.hypot(f.ax-p.x,f.az-p.z)<4.4;if(f.st=='roll'){const dx=p.x-f.x,dz=p.z-f.z,a=dx*Math.sin(f.yaw)+dz*Math.cos(f.yaw),b=Math.abs(dx*Math.cos(f.yaw)-dz*Math.sin(f.yaw));return f.t>.8&&a>0&&a<12&&b<3}if(f.st=='roots')return(f.pts||[]).some(q=>!q.done&&q.t-f.t<.45&&Math.hypot(q.x-p.x,q.z-p.z)<2);return false}
  // slide along whatever is in the way
  dodgeTrees(h,a){const st=h._lp||=[h.p.x,h.p.z,0];st[2]+=.016;if(st[2]>.5){const mv=Math.hypot(h.p.x-st[0],h.p.z-st[1]);this.stk=mv<.5&&h.mv>.3?(this.stk||0)+1:Math.max(0,(this.stk||0)-1);st[0]=h.p.x;st[1]=h.p.z;st[2]=0;if(this.stk==2)this.sl=Math.random()<.5?1.2:-1.2}return this.stk>=2?this.sl:0}
 }

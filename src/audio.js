@@ -32,7 +32,7 @@ export class Audio_{
    case'burst':T(0,.35,.35,'sine',{hz:260,to:60});for(let i=0;i<4;i++)T(76+i*4,.45,.07,'triangle',{d:i*.035});Z(0,.3,.4,3000,400,.8);break;
    case'kill':Z(0,.5,.36,1500,110,.8,'lowpass');T(0,.5,.28,'sine',{hz:150,to:38});break;case'hurt':Z(0,.18,.45,900,160,.8,'lowpass');T(0,.2,.25,'sine',{hz:200,to:80});break;
    case'guard':T(0,.12,.3,'triangle',{hz:300,to:180,hold:.02,rel:.04});Z(0,.10,.3,1800,600,1);break;case'parry':T(88,.7,.14,'sine');T(95,.9,.10,'sine',{d:.03});T(0,.1,.4,'triangle',{hz:900,to:500,hold:.01,rel:.03});break;
-   case'slam':Z(0,.7,.8,400,45,.7,'lowpass');T(0,.6,.6,'sine',{hz:96,to:30});break;case'quake':Z(0,1.1,.9,320,40,.7,'lowpass');T(0,.9,.7,'sine',{hz:82,to:26});for(let i=0;i<4;i++)Z(.05+i*.07,.1,.25,900,200,1);break;
+   case'thunder':Z(0,.12,.9,6500,1200,.7);Z(.05,1.9,.95,420,38,.7,'lowpass');T(.05,1.3,.5,'sine',{hz:70,to:24});for(let i=0;i<4;i++)Z(.25+i*.22+R()*.1,.5,.35,300,50,.7,'lowpass');break;case'slam':Z(0,.7,.8,400,45,.7,'lowpass');T(0,.6,.6,'sine',{hz:96,to:30});break;case'quake':Z(0,1.1,.9,320,40,.7,'lowpass');T(0,.9,.7,'sine',{hz:82,to:26});for(let i=0;i<4;i++)Z(.05+i*.07,.1,.25,900,200,1);break;
    case'snare':for(let i=0;i<5;i++)T(64+[0,3,7,10,15][i],.5,.07,'triangle',{d:i*.04});Z(0,.5,.2,700,2400,2);break;case'bloom':for(let i=0;i<6;i++)T(67+[0,4,7,12,16,19][i],1.2,.07,'sine',{d:i*.09});break;
    case'bond':for(let i=0;i<8;i++)T(60+[0,4,7,12,16,19,24,28][i],1.6,.08,'triangle',{d:i*.06});Z(0,1.2,.25,400,4000,1.2);break;
    case'wind':T(0,.5,.10,'sawtooth',{hz:90,to:260,lp:900});break;case'bark':for(const d of[0,.16])T(0,.10,.28,'sawtooth',{hz:420+R()*120,to:210,lp:1500,hold:.03,rel:.03,d});break;case'growl':T(0,.6,.24,'sawtooth',{hz:85+R()*15,to:70,lp:520,hold:.4,rel:.1});break;
