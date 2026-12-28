@@ -60,8 +60,8 @@ export class Foes{
   if(W.auth){if(R()<.30&&!quiet&&f.st!='intro')W.drop(f.x,f.y+1,f.z);W.onKill(f)}if(f==W.me?.lock)W.me.lock=null}
  boom(f){const W=this.W,p=V(f.x,f.y+.5,f.z);W.au.fx('pop');W.fx.burst(p.x,p.y,p.z,16,3,[[...TINTS[f.id%5]]],8,.22,.8,{g:-6,d:2});W.fx.ring(V(f.x,W.phys.ground(f.x,f.z,f.y),f.z),2.9,.35,[.5,1.5,.7]);W.fx.p(4,p.x,p.y,p.z,0,0,0,2.6,.2,[.7,1.6,.9]);if(f.st=='fuse')this.strike(f,{r:2.9,dmg:15,kb:9});if(W.auth)for(const q of this.targets())if(q!=f&&q.kind!='balloon'&&Math.hypot(q.x-f.x,q.z-f.z)<3)this.hit(q,{n:26,x:f.x,z:f.z,big:1,r:'duo'})}
  // hit test against the heroes this machine owns
- strike(f,s){const W=this.W;let any=false;for(const h of W.heroes){if(!h.mine||!h.alive||f.hitl?.has(h))continue;const x=s.x??f.x,z=s.z??f.z,dx=h.p.x-x,dz=h.p.z-z,d=Math.hypot(dx,dz);if(d>s.r+.3||h.p.y>f.y+(s.hy??1.5))continue;if(s.arc&&d>.6&&Math.abs(angDiff(f.yaw,Math.atan2(dx,dz)))>s.arc/2)continue;(f.hitl||=new Set).add(h);if(h.hurt(s.dmg*(W.easy?.7:1),f,{kb:s.kb,un:s.un})){any=h}}return any}
- pick(f){let b=null,bd=1e9;for(const h of this.W.heroes){if(!h.alive||this.W.apart&&h.ana)continue;let d=Math.hypot(h.p.x-f.x,h.p.z-f.z);if(f.last==h.role)d-=5;if(h.guard)d-=6;if(d<bd){bd=d;b=h}}return b}
+ strike(f,s){const W=this.W;let any=false;for(const h of W.heroes){if(!h.mine||!h.alive||f.hitl?.has(h))continue;const x=s.x??f.x,z=s.z??f.z,dx=h.p.x-x,dz=h.p.z-z,d=Math.hypot(dx,dz);if(d>s.r+.3||h.p.y>f.y+(s.hy??1.5))continue;if(s.arc&&d>.6&&Math.abs(angDiff(f.yaw,Math.atan2(dx,dz)))>s.arc/2)continue;(f.hitl||=new Set).add(h);if(h.hurt((f.vil&&s.vd||s.dmg)*(W.easy&&!f.vil?.7:1),f,{kb:s.kb,un:s.un})){any=h}}return any}
+ pick(f){let b=null,bd=1e9;for(const h of this.W.heroes){if(!h.alive||h.gh||this.W.apart&&h.ana)continue;let d=Math.hypot(h.p.x-f.x,h.p.z-f.z);if(f.last==h.role)d-=5;if(h.guard)d-=6;if(d<bd){bd=d;b=h}}return b}
  // ---- frame
  update(dt){const W=this.W,live=W.state=='play';this.alert=false;const t=G.uTime.value;this.lanes(dt);this.laps(dt);
   let busy=0;for(const f of this.l)if(['wind','swing','lower','rush','leap','dash'].includes(f.st))busy++;

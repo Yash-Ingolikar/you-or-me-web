@@ -6,7 +6,7 @@ export const fur=(o={})=>toon({vc:true,rim:.75,soft:.05,edge:.9,side:T.DoubleSid
 const rows=(l,f)=>l.map(r=>({p:[0,r[3]||0,r[0]],a:r[1],b:r[2],t:[0,0,1],...(r[4]!=null?{c:r[4]}:f?{c:f(r)}:{})}));
 const HORSE={y:1.22,s:1.0,top:.44,str:.60,back:-.02,leg:[.17,.46,-.56,.52,.50],lw:1,nk:[0,.20,.62],hd:[0,.62,.42],c:0xe9e2da,c2:0xcfc6c4,c3:0x8a7f86,run:1.1};
 const SPEC={
- war:{...HORSE,s:1.04,c:0x5a3224,c2:0x2a1a1c,c3:0x1c1216},lance:{...HORSE,s:1.06,c:0x33303c,c2:0x201c28,c3:0x14101a},elephant:{y:1.55,s:1.28,back:-.1,leg:[.36,.62,-.72,.62,.62],lw:2.7,nk:[0,.26,.98],hd:[0,.10,.18],c:0x8c776a,c2:0xa88d7c,c3:0x5e4e4a,run:.62},
+ war:{...HORSE,s:1.04,c:0x5a3224,c2:0x2a1a1c,c3:0x1c1216},lance:{...HORSE,s:1.06,c:0x33303c,c2:0x201c28,c3:0x14101a},elephant:{y:1.55,s:1.28,back:-.1,leg:[.36,.62,-.72,.62,.62],lw:2.7,top:.76,str:.86,nk:[0,.26,.98],hd:[0,.10,.18],c:0x8c776a,c2:0xa88d7c,c3:0x5e4e4a,run:.62},
  yak:{y:1.12,s:.96,top:.66,str:.80,back:-.10,leg:[.24,.52,-.62,.36,.34],lw:1.45,nk:[0,.18,.86],hd:[0,-.02,.34],c:0x3a2a28,c2:0xefe6da,c3:0x231a1c,run:.92},
  horse:HORSE,
  bear:{y:1.15,s:2.05,back:0,leg:[.30,.50,-.55,.42,.36],lw:1.9,nk:[0,.10,.74],hd:[0,.06,.30],c:0x54443c,c2:0x8a7462,c3:0x2f2624,run:.8},

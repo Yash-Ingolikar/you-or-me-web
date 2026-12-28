@@ -33,7 +33,7 @@ kbd{display:inline-grid;place-items:center;min-width:28px;height:28px;padding:2p
 .mk{position:absolute;width:0;height:0;transition:none}.mk i{position:absolute;left:-9px;top:-9px;width:18px;height:18px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--c);box-shadow:0 0 0 2px var(--paper),0 0 0 4px var(--ink)}.mk b{position:absolute;top:15px;left:0;transform:translateX(-50%);font-size:14px;white-space:nowrap}.mk.lock i{left:-15px;top:-15px;width:30px;height:30px;border-radius:50%;background:none;border:3px solid var(--red);box-shadow:0 0 0 1px var(--paper)}
 #ttl{left:0;right:0;top:22%;text-align:center;opacity:0}#ttl.a{animation:tt 5s}#ttl .m{font-size:min(9vw,84px)}#ttl p{font-size:21px;font-weight:700;margin-top:10px}@keyframes tt{0%{opacity:0}14%,78%{opacity:1}100%{opacity:0}}
 .lb{left:0;right:0;height:11.5vh;background:var(--ink);transition:transform .7s}#lt{top:0;transform:translateY(-101%)}#lb{bottom:0;transform:translateY(101%)}.cin .lb{transform:none!important}
-#sub{left:50%;bottom:calc(11.5vh + 22px);transform:translateX(-50%);width:min(820px,86vw);text-align:center;font-size:25px;line-height:1.32}#sub b{display:block;font:400 19px Rozha;color:var(--gold)}#sub[data-w=Ash] b{color:#9cc8f5}#sub[data-w=Ana] b{color:#ff9a96}#ui:not(.cin) #sub{bottom:27%}
+#sub{left:50%;bottom:calc(11.5vh + 22px);transform:translateX(-50%);width:min(820px,86vw);text-align:center;font-size:25px;line-height:1.32}#sub b{display:block;font:400 19px/1.5 Rozha;color:var(--gold)}#sub[data-w=Ash] b{color:#9cc8f5}#sub[data-w=Ana] b{color:#ff9a96}#ui:not(.cin) #sub{bottom:27%}
 #skp{right:30px;bottom:3.6vh;font-size:15px;font-weight:700}
 #cho{inset:0;display:grid;place-content:center;justify-items:center;gap:26px;background:radial-gradient(rgba(20,16,31,.45),rgba(20,16,31,.82));transition:opacity .3s}#cho h2{font-size:min(6vw,50px);text-align:center;max-width:16em}.two_{display:flex;gap:26px}.two_ button,.an{min-width:250px;padding:22px 26px;font-size:23px;background:var(--paper);color:var(--ink);text-shadow:none;border-radius:8px 26px 10px 24px;transition:transform .2s,opacity .3s}.two_ button:hover{transform:translateY(-4px)}.two_ .off{opacity:.25}.two_ .on{box-shadow:0 0 0 5px var(--red)}.an{text-align:center}.an b{display:block;font:400 22px Rozha;color:#2c6cb4}.an.ana b{color:var(--red)}.an span{font-weight:700}#cho.same .an{box-shadow:0 0 0 5px var(--red)}#cho p{font-weight:700}
 #kol{right:5vw;top:50%;transform:translateY(-50%);width:min(400px,36vw);text-align:center;transition:opacity .3s}#kol canvas{width:100%;background:radial-gradient(rgba(20,16,31,.86),rgba(20,16,31,.5) 66%,transparent 71%)}#kol kbd{min-width:34px;height:34px;font-size:18px;opacity:.55;margin:0 4px}#kol .n{min-width:52px;height:52px;font-size:29px;opacity:1;background:var(--gold)}
@@ -57,3 +57,23 @@ kbd{display:inline-grid;place-items:center;min-width:28px;height:28px;padding:2p
 .mk .ms{width:26px;height:34px;animation:ctr .32s infinite alternate}.mk .ms rect{fill:rgba(20,16,31,.55)}.mk .ms .f{fill:var(--paper)}@keyframes ctr{to{transform:scale(1.22)}}
 .mk .ey{width:34px;height:21px}.mk .ey .b{fill:rgba(20,16,31,.55)}.mk .ey .g{stroke:#ffb84a;stroke-dasharray:100;stroke-dashoffset:calc(100 - 100*var(--p,0));stroke-width:3.4}.mk .ey.hot .g{stroke:#ff5a48}.mk .ey circle{fill:var(--paper);stroke:none}.mk .ey.mkd circle{fill:var(--red)}
 #np{margin:.1em 0 .7em;opacity:.7;font-size:15px;min-height:1.2em}
+
+/* the last question */
+#cho.fin{background:radial-gradient(rgba(12,10,26,.35),rgba(12,10,26,.88) 75%)}#cho.fin h2{font-size:min(8vw,74px)}
+.four{display:grid;grid-template-columns:repeat(4,minmax(190px,250px));gap:22px}
+.four button{display:grid;justify-items:center;gap:6px;padding:20px 16px 16px;background:var(--paper);color:var(--ink);text-shadow:none;border-radius:8px 26px 10px 24px;transition:transform .2s,opacity .3s}
+.four button:hover,.four button:focus-visible{transform:translateY(-6px)}.four .on{box-shadow:0 0 0 5px var(--gold)}.four .off{opacity:.22}
+.four b{font:400 27px Rozha;margin-top:8px}.four small{font:600 16px/1.3 Hind;min-height:2.6em;max-width:13em}.four kbd{margin:2px 0 0;background:var(--ink);color:var(--paper);box-shadow:none}
+.fc{display:flex}.fc i{width:104px;height:104px;border-radius:50%;background:#3a3550 center/cover;box-shadow:0 0 0 4px var(--ash)}.fc i+i{margin-left:-18px;box-shadow:0 0 0 4px var(--ana)}
+.fc .gone{filter:grayscale(1) brightness(1.25) contrast(.75);opacity:.42;box-shadow:0 0 0 4px #b9b2c6}.fc .pup{filter:grayscale(.75) sepia(.6) hue-rotate(70deg) saturate(2.6) brightness(.85);box-shadow:0 0 0 4px #3fce7c}.fc .ash_{filter:grayscale(1) brightness(.34);box-shadow:0 0 0 4px #4a4458}
+@media(max-width:1060px){.four{grid-template-columns:repeat(2,minmax(180px,240px));gap:14px}.fc i{width:72px;height:72px}.four small{min-height:0}}
+/* a ghost has nothing to aim and nothing to lose */
+#rip{left:30px;bottom:30px;display:none;text-shadow:0 0 14px var(--gc,#9ad0ff)}#rip b{display:block;font:400 46px/1 Rozha,serif;letter-spacing:.06em}#rip span{font-weight:600;opacity:.9}
+#hud.gho #me,#hud.gho #pw,#hud.gho #bond,#hud.gho #cb{display:none}#hud.gho #rip{display:block}
+/* playing him */
+#hud.vil #pw,#hud.vil #bond,#hud.vil #cb,#hud.vil .st,#hud.vil #mini{display:none}#hud.vil #me{left:30px;top:86px;bottom:auto;width:190px}#hud.vil #me .bar{height:9px}#hud.vil #me .nm b{font-size:20px}
+#vl{left:50%;bottom:28px;transform:translateX(-50%);display:flex;gap:12px}#vl div{position:relative;display:grid;justify-items:center;gap:7px;min-width:104px;padding:11px 12px 8px;background:rgba(14,26,20,.82);border-radius:7px 20px 9px 18px;overflow:hidden}#vl.hide{display:none}#vl kbd{margin:0;position:relative}#vl b{font:700 16px/1 Hind;position:relative}#vl s{position:absolute;inset:0;background:rgba(63,206,124,.34);transform-origin:0 0;transform:scaleX(0)}#vl .no{animation:no .3s}
+/* names at the end */
+#crd{inset:0;overflow:hidden;z-index:4;text-align:center;background:linear-gradient(90deg,transparent 42%,rgba(11,9,20,.72) 60%);pointer-events:none}#crd div{position:absolute;right:7vw;width:min(480px,40vw);top:100%}#crd h2{font-size:52px;margin-bottom:34px}#crd h4{font:600 16px/1.2 Hind;opacity:.75;margin:26px 0 3px}#crd p{font-size:23px;font-weight:700;line-height:1.35}
+
+.fc+b,.four small{text-align:center}

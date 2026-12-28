@@ -2,7 +2,7 @@
 import{angDiff,clamp}from'./util.js';import{heightAt,BLOOMS}from'./map.js';import{Ruin as W_}from'./stone.js';import{track,onTrack}from'./valley.js';
 export class Bot{
  constructor(W){this.W=W;this.tk=null;this.t=0;this.side=1;this.d=0;this.ds=1;this.I={m:0,wy:0}}
- think(h,dt){const W=this.W,I=this.I,P=W.me,F=W.foes,p=h.p;I.m=0;I.sprint=false;I.guard=false;h.hold=false;I.k=1;this.t-=dt;this.d-=dt;if(!h.alive||h.frozen||h.st=='bond')return I;
+ think(h,dt){const W=this.W,I=this.I,P=W.vil?h.ana?W.ash:W.ana:W.me,F=W.foes,p=h.p;I.m=0;I.sprint=false;I.guard=false;h.hold=false;I.k=1;this.t-=dt;this.d-=dt;if(!h.alive||h.frozen||h.st=='bond')return I;
   const to=(x,z,near,run)=>{const dx=x-p.x,dz=z-p.z,d=Math.hypot(dx,dz);if(d>near){I.wy=Math.atan2(dx,dz)+this.dodgeTrees(h,Math.atan2(dx,dz));I.m=clamp((d-near)*.9+.25,0,1);I.sprint=!!run&&d>7}return d};
   if(h.onto)return this.onto(h,P,I,dt);
   // on the other side of a wall: get on with your own job
@@ -16,7 +16,7 @@ export class Bot{
   if(this.tk){const f=this.tk;this.tkT+=dt;if(f.dead||f.gone||!f.quiet||this.tkT>14){this.tk=null}else{h.cr=true;const d=Math.hypot(f.x-p.x,f.z-p.z);const me=P.prey()?.f,go=this.tkT>1.4&&!me;if(d<8.5&&go){this.tk=null;h.takedown({f,k:d<2.6?'take':'drop'});return I}if(d>2.2)to(f.x-Math.sin(f.yaw)*1.5,f.z-Math.cos(f.yaw)*1.5,.8);if(this.tkT>6&&d<15){h.takedown({f,k:'drop'});this.tk=null}return I}}
   const threats=F.targets().filter(f=>!f.calm&&!f.quiet);let nf=null,nd=1e9;for(const f of threats){const d=Math.hypot(f.x-p.x,f.z-p.z);if(d<nd){nd=d;nf=f}}
   // 1. your partner is down
-  if(!P.alive){const d=to(P.p.x,P.p.z,1.5,1);if(d<2){h.hold=true;I.m=0}else if(nf&&nd<2.6&&!h.ana)h.attack();return I}
+  if(!P.alive&&!(W.vil&&W.vilTired(P))){const d=to(P.p.x,P.p.z,1.5,1);if(d<2){h.hold=true;I.m=0}else if(nf&&nd<2.6&&!h.ana)h.attack();return I}
   // 2. hold together
   const c=W.coop;if(c){const q=c.pt[h.role],d=to(q.x,q.z,.9,1);if(d<1.4){h.hold=true;h.yaw=Math.atan2(c.x-p.x,c.z-p.z)}return I}
   // 3. the kolam is Ana's

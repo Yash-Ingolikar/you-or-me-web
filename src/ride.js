@@ -6,7 +6,7 @@ export const ONTO=['ride','ski','skate','fly'];
 const COL=[[1.7,.62,.16],[.55,1.25,1.7]];// ember, frost
 export const Ride={
  get onto(){return ONTO.includes(this.st)},
- on_mount({i}){const W=this.W,q=W.herd[i];if(!q||q.rider&&q.rider!=this)return;q.rider=this;this.mt=q;this.st='ride';this.t=0;this.gs=0;this.rt=9;this.cr=false;this.guard=false;this.hand=false;this.yaw=q.yaw;if(this.mine){this.p.x=q.p.x;this.p.z=q.p.z;this.p.y=W.phys.ground(q.p.x,q.p.z,q.p.y+.6)}W.au.fx('jump',.8);W.au.fx(q.kind=='yak'?'grunt':'neigh',.7)},
+ on_mount({i}){const W=this.W,q=W.herd[i];if(!q||q.rider&&q.rider!=this)return;q.rider=this;this.mt=q;this.st='ride';this.t=0;this.gs=0;this.rt=9;this.cr=false;this.guard=false;this.hand=false;this.yaw=q.yaw;if(this.mine){this.p.x=q.p.x;this.p.z=q.p.z;this.p.y=W.phys.ground(q.p.x,q.p.z,q.p.y+.6)}W.au.fx('jump',.8);W.au.fx(q.kind=='elephant'?'trump':q.kind=='yak'?'grunt':'neigh',.7)},
  on_dis(){const q=this.mt;this.unmount();if(this.st=='down')return;this.st='move';this.t=0;if(this.mine&&q){const y=this.yaw;this.p.x+=-C(y)*1.3;this.p.z+=S(y)*1.3;this.v.multiplyScalar(.3);this.v.y=3;this.ground=false}},
  unmount(){const q=this.mt;if(q){q.rider=null;q.p.copy(this.p);q.yaw=this.yaw;this.mt=null}this.rt=9},
  // get on or off, or call the animal over
@@ -18,12 +18,12 @@ export const Ride={
  on_rsw({s}){this.rt=0;this.rs=s;this.rd=false;this.drawn=4;this.W.au.fx('big',this.ctl=='me'?.8:.4)},
  rideTick(dt){this.rt=(this.rt??9)+dt;if(this.rt>.16&&!this.rd&&this.rt<1){this.rd=true;const W=this.W,p=this.p,y=this.yaw,h=this.st=='ride'?1.5:1.0;W.fx.arc({p:V(p.x,p.y+h,p.z),yaw:y-this.rs*1.1,tilt:.15*this.rs,r:3.9,sp:3.4,dir:this.rs,c:this.ember>0?[1.8,.7,.2]:[1.5,1.2,.7]});if(this.mine){let n=0;for(const f of W.foes.targets()){const dx=f.x-p.x,dz=f.z-p.z,d=Math.hypot(dx,dz)-f.r;if(d>3.7||Math.abs(f.y-p.y)>3)continue;if(d>1&&(dx*-C(y)+dz*S(y))*this.rs<-.5)continue;n++;W.hit(f,{n:26+this.speed()*1.1,x:p.x,z:p.z,big:1,lau:this.speed()>9?8:0,burn:this.ember>0?1:0,r:this.role});W.fx.hit(V(f.x,p.y+1.2,f.z))}if(n){W.au.fx('bat');if(this.ctl=='me'){W.stop(.07);this.shake=Math.max(this.shake,.4)}}}}},
  fOnto(dt,I){this.rideTick(dt);return this.st=='ride'?this.fRide(dt,I):this.st=='ski'?this.fSki(dt,I):this.st=='skate'?this.fSkate(dt,I):this.fFly(dt,I)},
- fRide(dt,I){const q=this.mt,p=this.p,v=this.v,W=this.W;if(!q){this.st='move';return false}const yk=q.kind=='yak',top=I.sprint?yk?14.5:16.5:8.5;let k=1;
+ fRide(dt,I){const q=this.mt,p=this.p,v=this.v,W=this.W;if(!q){this.st='move';return false}const el=q.kind=='elephant',yk=q.kind=='yak'||el,top=el?I.sprint?11.5:5.5:I.sprint?yk?14.5:16.5:8.5;let k=1;
   // walking into something costs the speed it should
   if(this._lx!=null&&this.gs>3&&Math.hypot(p.x-this._lx,p.z-this._lz)<this.gs*dt*.35)this.gs*=Math.exp(-7*dt);this._lx=p.x;this._lz=p.z;
-  let tn=0;if(I.m>.1){const d=angDiff(this.yaw,I.wy);tn=clamp(d*2.4,-1,1);this.yaw+=tn*(3.1-this.gs*.075)*dt;if(Math.abs(d)>1.7)k=.35}this.turn=damp(this.turn||0,-tn,5,dt);const tg=I.m*top*k;this.gs=damp(this.gs,tg,tg>this.gs?(yk?1.2:1.5):2.4,dt);if(this.ground||this.speed()<this.gs){v.x=S(this.yaw)*this.gs;v.z=C(this.yaw)*this.gs}
+  let tn=0;if(I.m>.1){const d=angDiff(this.yaw,I.wy);tn=clamp(d*2.4,-1,1);this.yaw+=tn*(el?1.7:3.1-this.gs*.075)*dt;if(Math.abs(d)>1.7)k=.35}this.turn=damp(this.turn||0,-tn,5,dt);const tg=I.m*top*k;this.gs=damp(this.gs,tg,tg>this.gs?(yk?1.2:1.5):2.4,dt);if(this.ground||this.speed()<this.gs){v.x=S(this.yaw)*this.gs;v.z=C(this.yaw)*this.gs}
   // riding through people
-  if(this.mine&&this.gs>9.5&&this.armed)for(const f of W.foes.targets()){if(f.K.boss||f.K.air||(f.ram||0)>G.uTime.value)continue;const dx=f.x-p.x-S(this.yaw)*1.2,dz=f.z-p.z-C(this.yaw)*1.2;if(Math.hypot(dx,dz)<1.5+f.r&&Math.abs(f.y-p.y)<2){f.ram=G.uTime.value+1.2;W.hit(f,{n:yk?40:28,x:p.x-S(this.yaw)*2,z:p.z-C(this.yaw)*2,big:1,lau:yk?10:8.5,r:this.role});W.au.fx('slam',.5);W.fx.hit(V(f.x,f.y+1,f.z));this.gs*=yk?.94:.86;if(this.ctl=='me'){W.stop(.05);this.shake=Math.max(this.shake,.35)}}}
+  if(this.mine&&this.gs>(el?6:9.5)&&this.armed)for(const f of W.foes.targets()){if(f.K.boss||f.K.air||(f.ram||0)>G.uTime.value)continue;const dx=f.x-p.x-S(this.yaw)*1.2,dz=f.z-p.z-C(this.yaw)*1.2;if(Math.hypot(dx,dz)<(el?2.7:1.5)+f.r&&Math.abs(f.y-p.y)<2){f.ram=G.uTime.value+1.2;W.hit(f,{n:el?95:yk?40:28,x:p.x-S(this.yaw)*2,z:p.z-C(this.yaw)*2,big:1,lau:el?12:yk?10:8.5,r:this.role});W.au.fx('slam',.5);W.fx.hit(V(f.x,f.y+1,f.z));this.gs*=yk?.94:.86;if(this.ctl=='me'){W.stop(.05);this.shake=Math.max(this.shake,.35)}}}
   if(this.gs>8&&this.ground&&R()<.55)W.fx.puff(V(p.x-S(this.yaw),p.y,p.z-C(this.yaw)),1,1.6,.42);return false},
  // the run down: carve with A and D, tuck, brake, leave the ground at every lip
  fSki(dt,I){const p=this.p,v=this.v,W=this.W,ph=W.phys,q=track(p.x,p.z,this.sk),c=onTrack(q.s);this.sk=q.s;this.skd=q.d;const ix=I.ix||0,tuck=(I.iy||0)>.3,brk=(I.iy||0)<-.3;this.tuck=damp(this.tuck||0,tuck?1:0,7,dt);this.carve=damp(this.carve||0,ix*(brk?1.4:1),7,dt);const gr=this.ground;
@@ -63,8 +63,8 @@ export const Ride={
 const W_=h=>h.W.foes.alert&&h.W.state=='play';
 // ---- the world's side of it
 export const Wild={
- stable(k){this.st_||={};return this.st_[k]||=(()=>{const b=new Beast(this.scene,k);b.show(false);return b})()},
- herdAdd(kind,x,z,yaw=0,role=''){const b=this.stable(kind);b.show(true);const q={i:this.herd.length,kind,b,p:V(x,this.phys.ground(x,z,this.lvl(x,z)),z),yaw,role,rider:null,v:0};b.g.position.copy(q.p);b.g.rotation.set(0,yaw,0);this.herd.push(q);return q},
+ stable(k,id=''){this.st_||={};return this.st_[k+id]||=(()=>{const b=new Beast(this.scene,k,id=='ana'?{red:0x2f6f9a}:{});b.show(false);return b})()},
+ herdAdd(kind,x,z,yaw=0,role=''){const b=this.stable(kind,kind=='elephant'?role:'');b.show(true);const q={i:this.herd.length,kind,b,p:V(x,this.phys.ground(x,z,this.lvl(x,z)),z),yaw,role,rider:null,v:0};b.g.position.copy(q.p);b.g.rotation.set(0,yaw,0);this.herd.push(q);return q},
  herdClear(){for(const q of this.herd||[])q.b.show(false);this.herd=[];for(const h of this.heroes){h.mt=null;h.rt=9;if(h.boards)h.boards(0)}},
  dragons(v){this.nagas||=[new Naga(this.scene,1),new Naga(this.scene,0)];for(const n of this.nagas)n.show(!!v);return this.nagas},
  // everything here is forgotten when a chapter starts again

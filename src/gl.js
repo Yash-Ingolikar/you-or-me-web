@@ -51,7 +51,7 @@ vec3 toon(vec3 base,vec3 N,vec3 w,float sh,float rim,float spec,float soft){
 `;
 export function toon(o={}){
  const def={...(o.defines||{})};if(o.vc)def.VC=1;if(o.map)def.MAP=1;
- const uniforms={...T.UniformsUtils.clone(T.UniformsLib.lights),...G,uRim:{value:o.rim??.55},uSpec:{value:o.spec??0},uSoft:{value:o.soft??.02},uEdge:{value:o.edge??1},uCol:{value:new T.Color(o.color??0xffffff)},uEmit:{value:o.emit??0},uFlash:{value:0},uDis:{value:0},uInk:{value:o.ink??0},uInkS:{value:o.inkS??.55},map:{value:o.map||null},...(o.uniforms||{})};
+ const uniforms={...T.UniformsUtils.clone(T.UniformsLib.lights),...G,uRim:{value:o.rim??.55},uSpec:{value:o.spec??0},uSoft:{value:o.soft??.02},uEdge:{value:o.edge??1},uCol:{value:new T.Color(o.color??0xffffff)},uEmit:{value:o.emit??0},uFlash:{value:0},uDis:{value:0},uInk:{value:o.ink??0},uInkS:{value:o.inkS??.55},uGh:{value:new T.Vector4(0,0,0,0)},map:{value:o.map||null},...(o.uniforms||{})};
  const vs=d=>`${d?'#define DEPTHP\n':''}
 #include <common>
 #include <skinning_pars_vertex>
@@ -85,7 +85,7 @@ gl_Position=projectionMatrix*mvPosition;
 ${d?'':`vec3 transformedNormal=(viewMatrix*vec4(wn,0.)).xyz;
 #include <shadowmap_vertex>`}
 }`;
- const head=`varying vec3 vW;varying vec3 vN;varying vec2 vUv;varying vec4 vC;varying vec3 vL;uniform sampler2D map;uniform vec3 uCol;uniform float uRim,uSpec,uSoft,uEdge,uEmit,uFlash,uDis,uInk,uInkS;`;
+ const head=`varying vec3 vW;varying vec3 vN;varying vec2 vUv;varying vec4 vC;varying vec3 vL;uniform sampler2D map;uniform vec3 uCol;uniform float uRim,uSpec,uSoft,uEdge,uEmit,uFlash,uDis,uInk,uInkS;uniform vec4 uGh;`;
  const base=`vec3 base=uCol*vC.rgb;float alpha=1.;float emit=uEmit;float edge=uEdge;vec3 N=normalize(vN);
 #ifdef MAP
 vec4 tx=texture(map,vUv);base*=tx.rgb;alpha=tx.a;
@@ -93,6 +93,7 @@ vec4 tx=texture(map,vUv);base*=tx.rgb;alpha=tx.a;
 ${o.twoSided?'if(!gl_FrontFacing)N=-N;':''}
 ${o.fBase||''}
 if(uDis>0.){float dn=nz(vL.xy*.9+vL.z*.7).r*.6+nz(vL.zy*2.3).b*.4;if(dn<uDis*1.05)discard;}
+if(uGh.w>.5&&uGh.w<1.5&&vL.y<.89+.02*sin(atan(vL.x,vL.z)*6.+uTime*2.))discard;
 ${o.alphaTest?`if(alpha<${o.alphaTest.toFixed(2)})discard;`:''}`;
  const fs=`layout(location=0) out vec4 o0;layout(location=1) out vec4 o1;
 #include <common>
@@ -109,6 +110,7 @@ ${o.noInk?'':`c=inkCol(c,vW,N,${o.veins?'1.':'0.'});`}
 if(uInk>0.){float il=dot(c,vec3(.34,.52,.14));float iv=nz(vec2(vL.x+vL.z*.7,vL.y)*uInkS).g;vec3 ik=mix(vec3(.045,.03,.09),vec3(.42,.38,.54),smoothstep(.12,.5,il)*.75);ik=mix(ik,vec3(.32,1.5,.62)*(.8+.3*sin(uTime*2.3+vL.y*4.)),smoothstep(.05,.018,iv)*smoothstep(.45,.6,nz(vL.xy*uInkS*.33+.2).r));c=mix(c,ik,uInk*(1.-min(emit,1.)));}
 ${o.fPost||''}
 if(uDis>0.){float dn=nz(vL.xy*.9+vL.z*.7).r*.6+nz(vL.zy*2.3).b*.4;c=mix(c,vec3(.5,1.6,.8),smoothstep(uDis*1.05+.06,uDis*1.05,dn));}
+if(uGh.w>.5){float gl=dot(c,vec3(.33)),gr=pow(1.-abs(dot(N,normalize(cameraPosition-vW))),1.6);vec3 gc=uGh.rgb*(.30+.62*gl)+vec3(.05)+uGh.rgb*gr*.75;c=uGh.w>2.5?mix(gc,c*vec3(1.05,1.05,1.1),smoothstep(.42,.12,gl)*.92):gc;emit=1.;}
 c=mix(c,vec3(1.6),uFlash);
 c=fogged(c,vW);
 o0=vec4(c,1.);o1=vec4(N*.5+.5,edge);}`;
