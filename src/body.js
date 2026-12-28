@@ -243,6 +243,9 @@ export const ANA={fem:1,sh:.94,scale:1.045,head:1.0,skin:0xd69a74,hair:0x7a1f38,
 // the same two people, dressed for minus fifteen
 export const ASH_S={...ASH,top:0xe9e2d4,jacket:0xd9652b,puff2:0x2f4a6a,puff:1,zip:1,hood:1,jLen:.85,pants:0x2f3548,shoes:0x6a4630,sole:0x2a2228,hat:'beanie',hatC:0x2f6f7c,glove:0x2a2c38,watch:0};
 export const ANA_S={...ANA,kurta:0,top:0xf2e6d2,jacket:0xf3e4c6,puff2:0x2f8a80,puff:1,zip:1,hood:1,jLen:.82,sleeve:'long',pants:0x4a2f4a,legs:'jeans',shoes:0xb8432f,sole:0xf0e6d6,hat:'beanie',hatC:0xf0b440,glove:0xb8342f,bangles:0};
+// and for a city that remembers bronze
+export const ASH_H={...ASH,top:0x24507a,trim:0xe8b860,jacket:undefined,sleeve:'half',kurta:1,long:.30,pants:0xe6d8bc,legs:'plain',belt:0x6a3a22,shoes:0x6a4630,sole:0x3a2620,watch:0};
+export const ANA_H={...ANA,top:0x9a2636,trim:0xe8b860,hem:0xe8b860,sleeve:'half',long:.40,pants:0xe6d8bc,legs:'plain',shoes:0x6a4630,sole:0x3a2620};
 export const KYLIAN={sh:1.24,scale:1.22,head:.98,male:1,skin:0x2a2a33,hair:0x101014,style:'bald',visor:1,helm:1,top:0x1a1d26,trim:0x2f9a5a,jacket:0x1c1a28,zip:1,jLen:.62,pants:0x15161e,legs:'plain',belt:0x6a3a9a,shoes:0x101014,sole:0x1a1d26,plain:1,line:.0034};
 export const CHAI={sh:1.08,scale:1.06,head:1,male:1,skin:0xb87a52,hair:0xd9d4cc,brow:0xcfc9c0,style:'short',eye:0x5a3a24,top:0xe9dcc0,sleeve:'half',pants:0x5c6f7a,legs:'lungi',belly:1.25,shoes:0x6a4630,plain:1,trim:0xd9c9a4,seed:4};
 export const LOOKS={}; for(const[k,v]of Object.entries({

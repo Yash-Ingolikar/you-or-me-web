@@ -27,6 +27,7 @@ export class Audio_{
    case'swing':Z(0,.20,.36,700+R()*300,2600,1.4);break;case'big':Z(0,.36,.5,500,3200,1.2);T(0,.2,.14,'sine',{hz:150,to:55});break;
    case'bat':T(0,.09,.5,'triangle',{hz:420+R()*80,to:210,hold:.01,rel:.03});Z(0,.07,.5,2400,900,1.2);T(0,.16,.35,'sine',{hz:150,to:60});break;
    case'six':T(0,.12,.6,'triangle',{hz:620,to:300,hold:.01,rel:.04});Z(0,.10,.6,3200,900,1);T(0,.3,.5,'sine',{hz:180,to:50});break;
+   case'blade':Z(0,.10,.5,5200,2400,2);T(0,.34,.10,'triangle',{hz:1900+R()*500,to:1500,hold:.02,rel:.09});T(0,.14,.32,'sine',{hz:170,to:60});break;case'bow':T(0,.16,.30,'triangle',{hz:260,to:120,hold:.01,rel:.05});Z(0,.16,.26,2600,6800,1.6);break;case'drawn':T(0,.10,.12,'sine',{hz:1250,hold:.02,rel:.05});Z(0,.12,.10,1500,900,3);break;case'chak':Z(0,.5,.30,3400,5200,4);T(0,.5,.10,'triangle',{hz:1400,to:2100,hold:.2,rel:.12});break;
    case'card':Z(0,.10,.20,3800+R()*900,7200,2.2);break;case'chit':Z(0,.07,.28,5200,2600,1.6);T(0,.06,.14,'square',{hz:900,to:400,lp:2600,hold:.01,rel:.02});break;case'mark':T(76,.5,.10,'triangle');T(83,.6,.08,'triangle',{d:.06});break;
    case'burst':T(0,.35,.35,'sine',{hz:260,to:60});for(let i=0;i<4;i++)T(76+i*4,.45,.07,'triangle',{d:i*.035});Z(0,.3,.4,3000,400,.8);break;
    case'kill':Z(0,.5,.36,1500,110,.8,'lowpass');T(0,.5,.28,'sine',{hz:150,to:38});break;case'hurt':Z(0,.18,.45,900,160,.8,'lowpass');T(0,.2,.25,'sine',{hz:200,to:80});break;
