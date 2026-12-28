@@ -1,0 +1,22 @@
+{
+  "name": "you-or-me-web",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "dev": "node build.mjs && wrangler dev",
+    "test": "node --test test/*.test.mjs",
+    "deploy": "node build.mjs && wrangler deploy"
+  },
+  "dependencies": {
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@fontsource/hind": "^5.3.1",
+    "@fontsource/rozha-one": "^5.3.1",
+    "esbuild": "^0.28.2",
+    "subset-font": "^2.10.0",
+    "wrangler": "^4.0.0"
+  }
+}
